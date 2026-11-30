@@ -259,23 +259,23 @@ export default function TjslProposalDetailPage() {
     <div className="flex flex-col gap-6 pb-16 max-w-6xl mx-auto">
       {/* 1. Header & Quick Info */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
+        <div className="flex items-start gap-3 min-w-0 flex-1">
           <Link
             to="/admin/tjsl/proposals"
-            className="p-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition-colors"
+            className="p-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition-colors shrink-0 mt-0.5"
           >
             <span className="material-symbols-outlined text-[20px]">arrow_back</span>
           </Link>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="font-mono text-xs font-bold text-[#00529C] bg-blue-50 px-2.5 py-0.5 rounded border border-blue-200">
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-mono text-xs font-bold text-[#00529C] bg-blue-50 px-2.5 py-0.5 rounded border border-blue-200 whitespace-nowrap">
                 {p.nomor_agenda}
               </span>
-              <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-800 border border-slate-200">
+              <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-800 border border-slate-200 whitespace-nowrap">
                 {p.status}
               </span>
               {p.kode_pelacakan && (
-                <span className="font-mono text-xs font-bold px-2.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1">
+                <span className="font-mono text-xs font-bold px-2.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 inline-flex items-center gap-1 whitespace-nowrap">
                   <span className="material-symbols-outlined text-[14px]">qr_code</span>
                   Kode Publik: {p.kode_pelacakan}
                 </span>

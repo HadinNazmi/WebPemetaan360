@@ -15,7 +15,7 @@ const navItemsAtasan = [
   },
 ];
 
-export default function AtasanSidebar() {
+export default function AtasanSidebar({ isOpen = false, onClose }) {
   const linkClass = ({ isActive }) =>
     `flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors ${isActive
       ? 'bg-[#00529C] text-white shadow-sm font-semibold'
@@ -23,10 +23,23 @@ export default function AtasanSidebar() {
     }`;
 
   return (
-    <aside className="fixed left-0 top-0 h-screen w-[260px] bg-white z-50 flex flex-col border-r border-slate-200 shadow-[1px_0_4px_rgba(0,0,0,0.02)]">
-      {/* Brand Header */}
-      <div className="h-16 px-4 border-b border-slate-200 flex items-center bg-white justify-between">
-        <NavLink to="/atasan" className="block py-1 hover:opacity-90 transition-opacity">
+    <>
+      {/* Backdrop mobile/tablet */}
+      {isOpen && (
+        <div
+          className="fixed inset-0 bg-slate-900/50 z-40 lg:hidden"
+          onClick={onClose}
+        />
+      )}
+
+      <aside
+        className={`fixed left-0 top-0 h-screen w-[260px] bg-white z-50 flex flex-col border-r border-slate-200 shadow-[1px_0_4px_rgba(0,0,0,0.02)] transition-transform duration-300 lg:translate-x-0 ${
+          isOpen ? 'translate-x-0' : '-translate-x-full'
+        }`}
+      >
+        {/* Brand Header */}
+        <div className="h-16 px-4 border-b border-slate-200 flex items-center bg-white justify-between">
+          <NavLink to="/atasan" onClick={onClose} className="block py-1 hover:opacity-90 transition-opacity">
           <img
             src="/images/Logo Pertamina Patra Niaga Horizontal.png"
             alt="Logo Pertamina Patra Niaga"
@@ -60,7 +73,7 @@ export default function AtasanSidebar() {
           </div>
           <nav className="space-y-1">
             {navItemsAtasan.map((item) => (
-              <NavLink key={item.to} to={item.to} end={item.end} className={linkClass}>
+              <NavLink key={item.to} to={item.to} end={item.end} onClick={onClose} className={linkClass}>
                 <span className="material-symbols-outlined text-[20px]">{item.icon}</span>
                 <span>{item.label}</span>
               </NavLink>
@@ -92,5 +105,6 @@ export default function AtasanSidebar() {
         </div>
       </div>
     </aside>
+    </>
   );
 }

@@ -71,9 +71,9 @@ const EmptyState = ({ icon, text }) => (
 
 // ─── Info row helper ──────────────────────────────────────────────────────────
 const InfoRow = ({ label, value, mono = false }) => (
-  <div className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3 py-2.5 border-b border-slate-100 last:border-0">
-    <span className="text-sm text-slate-500 sm:w-44 shrink-0">{label}</span>
-    <span className={`text-sm font-semibold text-slate-900 ${mono ? 'font-mono' : ''}`}>{value || '-'}</span>
+  <div className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3 px-4 py-3 border-b border-slate-100 last:border-0">
+    <span className="text-xs sm:text-sm text-slate-500 sm:w-44 shrink-0">{label}</span>
+    <span className={`text-sm font-semibold text-slate-900 break-all ${mono ? 'font-mono' : ''}`}>{value || '-'}</span>
   </div>
 );
 
@@ -135,52 +135,53 @@ export default function AtasanProposalDetailPage() {
     <div className="flex flex-col gap-6 pb-20 max-w-5xl mx-auto font-['Montserrat',sans-serif]">
 
       {/* ══════════════ HEADER CARD ══════════════ */}
-      <div className="bg-gradient-to-br from-[#00529C] to-[#003B73] text-white rounded-2xl p-6 shadow-lg">
-        <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
-          {/* Back + Title */}
-          <div className="flex items-start gap-4">
-            <Link
-              to="/atasan/proposals"
-              className="mt-1 p-2.5 rounded-xl bg-white/10 hover:bg-white/20 transition text-white shrink-0"
-            >
-              <span className="material-symbols-outlined text-[22px]">arrow_back</span>
-            </Link>
-            <div>
-              <div className="flex flex-wrap items-center gap-2 mb-2">
-                <span className="text-xs font-bold bg-white/20 px-3 py-1 rounded-full font-mono">
-                  {p.nomor_agenda}
+      <div className="bg-gradient-to-br from-[#00529C] to-[#003B73] text-white rounded-2xl p-5 sm:p-6 shadow-lg">
+        {/* Top bar: Back button & Mode badge */}
+        <div className="flex items-center justify-between gap-3 mb-4">
+          <Link
+            to="/atasan/proposals"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 transition text-white text-xs font-semibold"
+          >
+            <span className="material-symbols-outlined text-[18px]">arrow_back</span>
+            <span>Kembali</span>
+          </Link>
+
+          <div className="flex items-center gap-1.5 bg-amber-400/20 border border-amber-300/40 text-amber-200 text-xs font-semibold px-3 py-1.5 rounded-lg">
+            <span className="material-symbols-outlined text-[15px]">visibility</span>
+            <span>Mode Pengawasan</span>
+          </div>
+        </div>
+
+        {/* Main info + Nominal */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2 mb-2.5">
+              <span className="text-xs font-bold bg-white/20 px-3 py-1 rounded-full font-mono">
+                {p.nomor_agenda}
+              </span>
+              {p.kode_pelacakan && (
+                <span className="text-xs bg-white/20 px-3 py-1 rounded-full inline-flex items-center gap-1">
+                  <span className="material-symbols-outlined text-[13px]">qr_code</span>
+                  {p.kode_pelacakan}
                 </span>
-                {p.kode_pelacakan && (
-                  <span className="text-xs bg-white/20 px-3 py-1 rounded-full flex items-center gap-1">
-                    <span className="material-symbols-outlined text-[13px]">qr_code</span>
-                    {p.kode_pelacakan}
-                  </span>
-                )}
-                <span className="text-xs bg-white/25 border border-white/30 px-3 py-1 rounded-full font-semibold">
-                  {p.status}
-                </span>
-              </div>
-              <h1 className="text-xl md:text-2xl font-bold leading-snug">{p.judul}</h1>
-              <p className="text-blue-100 text-sm mt-1.5">
-                {p.nama_pengaju} &bull; {p.kontak_pengaju}
-                {p.referensi_arsip ? ` · Arsip: ${p.referensi_arsip}` : ''}
-              </p>
+              )}
+              <span className="text-xs bg-white/25 border border-white/30 px-3 py-1 rounded-full font-semibold">
+                {p.status}
+              </span>
             </div>
+            <h1 className="text-xl md:text-2xl font-bold leading-snug">{p.judul}</h1>
+            <p className="text-blue-100 text-sm mt-1.5">
+              {p.nama_pengaju} &bull; {p.kontak_pengaju}
+              {p.referensi_arsip ? ` · Arsip: ${p.referensi_arsip}` : ''}
+            </p>
           </div>
 
-          {/* Mode badge + Nominal */}
-          <div className="flex flex-col items-end gap-3 shrink-0">
-            <div className="flex items-center gap-2 bg-amber-400/20 border border-amber-300/40 text-amber-200 text-xs font-semibold px-3 py-1.5 rounded-lg">
-              <span className="material-symbols-outlined text-[15px]">visibility</span>
-              Mode Pengawasan
+          {p.nominal_usulan && (
+            <div className="pt-3 md:pt-0 border-t md:border-t-0 border-white/15 md:text-right shrink-0">
+              <div className="text-blue-200 text-xs">Nominal Diusulkan</div>
+              <div className="text-2xl font-bold mt-0.5">{formatRupiah(p.nominal_usulan)}</div>
             </div>
-            {p.nominal_usulan && (
-              <div className="text-right">
-                <div className="text-blue-200 text-xs">Nominal Diusulkan</div>
-                <div className="text-2xl font-bold">{formatRupiah(p.nominal_usulan)}</div>
-              </div>
-            )}
-          </div>
+          )}
         </div>
       </div>
 

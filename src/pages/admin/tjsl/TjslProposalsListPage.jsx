@@ -275,13 +275,16 @@ export default function TjslProposalsListPage() {
                     </div>
 
                     {/* Kelengkapan */}
-                    <div className="flex flex-col items-center gap-1">
-                      <span className="text-sm font-bold text-slate-800">{pct}%</span>
-                      <div className="w-16 bg-slate-100 rounded-full h-2 overflow-hidden">
-                        <div
-                          className={`h-2 rounded-full transition-all ${pct === 100 ? 'bg-emerald-500' : pct >= 50 ? 'bg-blue-500' : 'bg-amber-400'}`}
-                          style={{ width: `${pct}%` }}
-                        />
+                    <div className="flex flex-row md:flex-col items-center justify-between md:justify-center gap-2 pt-2 md:pt-0 border-t md:border-t-0 border-slate-100">
+                      <span className="text-xs text-slate-500 font-medium md:hidden">Kelengkapan</span>
+                      <div className="flex items-center md:flex-col gap-2 md:gap-1">
+                        <span className="text-sm font-bold text-slate-800">{pct}%</span>
+                        <div className="w-20 md:w-16 bg-slate-100 rounded-full h-2 overflow-hidden">
+                          <div
+                            className={`h-2 rounded-full transition-all ${pct === 100 ? 'bg-emerald-500' : pct >= 50 ? 'bg-blue-500' : 'bg-amber-400'}`}
+                            style={{ width: `${pct}%` }}
+                          />
+                        </div>
                       </div>
                     </div>
 
@@ -289,7 +292,7 @@ export default function TjslProposalsListPage() {
                     <div>
                       <Link
                         to={`/admin/tjsl/proposals/${item.id}`}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#00529C] text-white text-sm font-semibold hover:bg-[#003B73] transition-all whitespace-nowrap"
+                        className="w-full md:w-auto justify-center inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#00529C] text-white text-sm font-semibold hover:bg-[#003B73] transition-all whitespace-nowrap"
                       >
                         Buka
                         <span className="material-symbols-outlined text-[16px]">open_in_new</span>

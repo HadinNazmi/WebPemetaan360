@@ -12,7 +12,7 @@ const routeTitleMap = {
   '/admin/tjsl/profil': 'Profil Regulasi & Standar ISO 26000',
 };
 
-export default function TjslAdminHeader() {
+export default function TjslAdminHeader({ onMenuClick }) {
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -50,13 +50,21 @@ export default function TjslAdminHeader() {
   const currentTitle = routeTitleMap[location.pathname] || 'Dashboard TJSL';
 
   return (
-    <header className="fixed top-0 left-[260px] right-0 h-16 bg-white z-40 border-b border-slate-200 shadow-[0_1px_8px_rgba(0,0,0,0.03)] font-['Montserrat',sans-serif]">
-      <div className="h-16 w-full px-6 flex items-center justify-between">
+    <header className="fixed top-0 left-0 lg:left-[260px] right-0 h-16 bg-white z-40 border-b border-slate-200 shadow-[0_1px_8px_rgba(0,0,0,0.03)] font-['Montserrat',sans-serif]">
+      <div className="h-16 w-full px-4 sm:px-6 flex items-center justify-between">
         {/* Breadcrumb Area */}
-        <div className="flex items-center gap-2 text-sm">
-          <span className="text-slate-500 font-medium">Dashboard TJSL</span>
-          <span className="text-slate-300 font-bold">/</span>
-          <span className="font-semibold text-[#00529C]">{currentTitle}</span>
+        <div className="flex items-center gap-2 text-sm min-w-0">
+          <button
+            type="button"
+            onClick={onMenuClick}
+            className="lg:hidden p-2 -ml-1 rounded-lg text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
+            aria-label="Buka menu"
+          >
+            <span className="material-symbols-outlined text-[22px]">menu</span>
+          </button>
+          <span className="hidden sm:inline text-slate-500 font-medium">Dashboard TJSL</span>
+          <span className="hidden sm:inline text-slate-300 font-bold">/</span>
+          <span className="font-semibold text-[#00529C] truncate">{currentTitle}</span>
         </div>
 
         {/* Action Controls & Profile Area */}
