@@ -35,12 +35,23 @@ const statusGroups = [
   { value: 'Ditolak', label: 'Ditolak' },
 ];
 
+const CATEGORY_TABS = [
+  { key: 'all', label: 'Semua', icon: 'apps', statuses: null },
+  { key: 'baru', label: 'Baru Masuk', icon: 'inbox', statuses: ['Diterima', 'Perlu Perbaikan'] },
+  { key: 'persetujuan', label: 'Persetujuan', icon: 'how_to_reg', statuses: ['Dalam Pemeriksaan', 'Menunggu Persetujuan Officer', 'Menunggu Pemeriksaan Manager'] },
+  { key: 'survei', label: 'Survei', icon: 'location_searching', statuses: ['Disetujui Manager', 'Survei Dijadwalkan', 'Survei Berlangsung', 'Hasil Survei Diterima'] },
+  { key: 'pencairan', label: 'Pencairan', icon: 'account_balance_wallet', statuses: ['Surat Persetujuan', 'Pemeriksaan Berkas SPB', 'SPB Terbit', 'Menunggu Transfer'] },
+  { key: 'selesai', label: 'Selesai', icon: 'check_circle', statuses: ['Transfer Terkonfirmasi'] },
+  { key: 'ditolak', label: 'Ditolak', icon: 'cancel', statuses: ['Ditolak'] },
+];
+
 export default function TjslProposalsListPage() {
   const navigate = useNavigate();
   const [proposals, setProposals] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
+  const [categoryTab, setCategoryTab] = useState('all');
   const [page, setPage] = useState(1);
   const [pagination, setPagination] = useState({ current_page: 1, last_page: 1, total: 0 });
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -68,6 +79,11 @@ export default function TjslProposalsListPage() {
 
   const handleSearchSubmit = (e) => { e.preventDefault(); setPage(1); fetchProposals(); };
   const handleCreateSuccess = (p) => { fetchProposals(); navigate(`/admin/tjsl/proposals/${p.id}`); };
+
+  const activeCategory = CATEGORY_TABS.find((t) => t.key === categoryTab);
+  const filteredProposals = activeCategory?.statuses
+    ? proposals.filter((p) => activeCategory.statuses.includes(p.status))
+    : proposals;
 
   return (
     <div className="flex flex-col gap-6 pb-12">
@@ -109,11 +125,46 @@ export default function TjslProposalsListPage() {
 
         <select
           value={statusFilter}
-          onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}
+          onChange={(e) => { setStatusFilter(e.target.value); setCategoryTab('all'); setPage(1); }}
           className="px-4 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-700 bg-white focus:outline-none focus:border-[#00529C] min-w-[160px]"
         >
           {statusGroups.map(s => <option key={s.value} value={s.value}>{s.label}</option>)}
         </select>
+      </div>
+
+      {/* ── MENU KATEGORI TAHAPAN ───────────────────── */}
+      <div className="flex flex-wrap items-center gap-1.5">
+        {CATEGORY_TABS.map((tab) => {
+          const isActive = categoryTab === tab.key;
+          const count = tab.statuses
+            ? proposals.filter((p) => tab.statuses.includes(p.status)).length
+            : proposals.length;
+          return (
+            <button
+              key={tab.key}
+              type="button"
+              onClick={() => {
+                setCategoryTab(tab.key);
+                if (statusFilter) setStatusFilter('');
+              }}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-semibold whitespace-nowrap border transition-all cursor-pointer ${
+                isActive
+                  ? 'bg-[#00529C] text-white border-[#00529C] shadow-sm'
+                  : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:text-slate-900'
+              }`}
+            >
+              <span className="material-symbols-outlined text-[15px]">{tab.icon}</span>
+              <span>{tab.label}</span>
+              <span
+                className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold leading-none ${
+                  isActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'
+                }`}
+              >
+                {count}
+              </span>
+            </button>
+          );
+        })}
       </div>
 
       {/* ── DAFTAR PROPOSAL (CARD LAYOUT) ───────────── */}
@@ -123,7 +174,7 @@ export default function TjslProposalsListPage() {
             <span className="material-symbols-outlined text-[36px] animate-spin">sync</span>
             <span className="text-sm">Memuat daftar proposal...</span>
           </div>
-        ) : proposals.length === 0 ? (
+        ) : filteredProposals.length === 0 ? (
           <div className="py-16 flex flex-col items-center gap-3 text-slate-400">
             <span className="material-symbols-outlined text-[40px]">inbox</span>
             <span className="text-sm font-medium">Belum ada proposal yang cocok</span>
@@ -143,7 +194,7 @@ export default function TjslProposalsListPage() {
             </div>
 
             <div className="divide-y divide-slate-100">
-              {proposals.map((item) => {
+              {filteredProposals.map((item) => {
                 const pct = item.completeness?.percentage || 0;
                 return (
                   <div key={item.id} className="px-6 py-4 hover:bg-slate-50/70 transition-colors flex flex-col md:grid md:grid-cols-[160px_minmax(180px,2fr)_minmax(140px,1.5fr)_135px_175px_95px_96px] md:items-center gap-4">

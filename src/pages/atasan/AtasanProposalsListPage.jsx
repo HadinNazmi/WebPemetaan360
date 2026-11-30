@@ -42,6 +42,16 @@ const FILTER_OPTIONS = [
   { value: 'Ditolak', label: 'Ditolak' },
 ];
 
+const CATEGORY_TABS = [
+  { key: 'all', label: 'Semua', icon: 'apps', statuses: null },
+  { key: 'baru', label: 'Baru Masuk', icon: 'inbox', statuses: ['Diterima', 'Perlu Perbaikan'] },
+  { key: 'persetujuan', label: 'Persetujuan', icon: 'how_to_reg', statuses: ['Dalam Pemeriksaan', 'Menunggu Persetujuan Officer', 'Menunggu Pemeriksaan Manager'] },
+  { key: 'survei', label: 'Survei', icon: 'location_searching', statuses: ['Disetujui Manager', 'Survei Dijadwalkan', 'Survei Berlangsung', 'Hasil Survei Diterima'] },
+  { key: 'pencairan', label: 'Pencairan', icon: 'account_balance_wallet', statuses: ['Surat Persetujuan', 'Pemeriksaan Berkas SPB', 'SPB Terbit', 'Menunggu Transfer'] },
+  { key: 'selesai', label: 'Selesai', icon: 'check_circle', statuses: ['Transfer Terkonfirmasi'] },
+  { key: 'ditolak', label: 'Ditolak', icon: 'cancel', statuses: ['Ditolak'] },
+];
+
 function getStepIndex(status) {
   if (!status) return 1;
   if (['Diterima', 'Perlu Perbaikan'].includes(status)) return 1;
@@ -59,6 +69,7 @@ export default function AtasanProposalsListPage() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
+  const [categoryTab, setCategoryTab] = useState('all');
   const [page, setPage] = useState(1);
   const [pagination, setPagination] = useState({ current_page: 1, last_page: 1, total: 0 });
 
@@ -90,6 +101,11 @@ export default function AtasanProposalsListPage() {
     setPage(1);
     fetchProposals();
   };
+
+  const activeCategory = CATEGORY_TABS.find((t) => t.key === categoryTab);
+  const filteredProposals = activeCategory?.statuses
+    ? proposals.filter((p) => activeCategory.statuses.includes(p.status))
+    : proposals;
 
   return (
     <div className="flex flex-col gap-6 pb-12 max-w-5xl mx-auto">
@@ -136,6 +152,7 @@ export default function AtasanProposalsListPage() {
           value={statusFilter}
           onChange={(e) => {
             setStatusFilter(e.target.value);
+            setCategoryTab('all');
             setPage(1);
           }}
           className="px-4 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-700 bg-white focus:outline-none focus:border-[#00529C] min-w-[210px]"
@@ -148,13 +165,48 @@ export default function AtasanProposalsListPage() {
         </select>
       </div>
 
+      {/* ── MENU KATEGORI TAHAPAN ──────────────────────────────────── */}
+      <div className="flex flex-wrap items-center gap-1.5">
+        {CATEGORY_TABS.map((tab) => {
+          const isActive = categoryTab === tab.key;
+          const count = tab.statuses
+            ? proposals.filter((p) => tab.statuses.includes(p.status)).length
+            : proposals.length;
+          return (
+            <button
+              key={tab.key}
+              type="button"
+              onClick={() => {
+                setCategoryTab(tab.key);
+                if (statusFilter) setStatusFilter('');
+              }}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-semibold whitespace-nowrap border transition-all cursor-pointer ${
+                isActive
+                  ? 'bg-[#00529C] text-white border-[#00529C] shadow-sm'
+                  : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:text-slate-900'
+              }`}
+            >
+              <span className="material-symbols-outlined text-[15px]">{tab.icon}</span>
+              <span>{tab.label}</span>
+              <span
+                className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold leading-none ${
+                  isActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'
+                }`}
+              >
+                {count}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
       {/* ── DAFTAR PROPOSAL ────────────────────────────────────────── */}
       {loading ? (
         <div className="bg-white rounded-2xl border border-slate-200 py-16 flex flex-col items-center gap-3 text-slate-400">
           <span className="material-symbols-outlined text-[36px] animate-spin">sync</span>
           <span className="text-sm">Memuat daftar proposal...</span>
         </div>
-      ) : proposals.length === 0 ? (
+      ) : filteredProposals.length === 0 ? (
         <div className="bg-white rounded-2xl border border-slate-200 py-16 flex flex-col items-center gap-3 text-slate-400">
           <span className="material-symbols-outlined text-[42px]">inbox</span>
           <span className="text-base font-medium text-slate-600">Tidak ada proposal yang cocok</span>
@@ -162,7 +214,7 @@ export default function AtasanProposalsListPage() {
         </div>
       ) : (
         <div className="flex flex-col gap-4">
-          {proposals.map((item) => {
+          {filteredProposals.map((item) => {
             const pct = item.completeness?.percentage || 0;
             const currentStep = getStepIndex(item.status);
             const isRejected = item.status === 'Ditolak';
