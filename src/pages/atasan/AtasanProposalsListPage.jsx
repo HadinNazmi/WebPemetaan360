@@ -69,6 +69,7 @@ export default function AtasanProposalsListPage() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
+  const [monthFilter, setMonthFilter] = useState('');
   const [categoryTab, setCategoryTab] = useState('all');
   const [page, setPage] = useState(1);
   const [pagination, setPagination] = useState({ current_page: 1, last_page: 1, total: 0 });
@@ -103,9 +104,12 @@ export default function AtasanProposalsListPage() {
   };
 
   const activeCategory = CATEGORY_TABS.find((t) => t.key === categoryTab);
-  const filteredProposals = activeCategory?.statuses
-    ? proposals.filter((p) => activeCategory.statuses.includes(p.status))
+  const monthFiltered = monthFilter
+    ? proposals.filter((p) => (p.created_at || '').slice(0, 7) === monthFilter)
     : proposals;
+  const filteredProposals = activeCategory?.statuses
+    ? monthFiltered.filter((p) => activeCategory.statuses.includes(p.status))
+    : monthFiltered;
 
   return (
     <div className="flex flex-col gap-6 pb-12 max-w-5xl mx-auto">
@@ -147,6 +151,26 @@ export default function AtasanProposalsListPage() {
             Cari
           </button>
         </form>
+
+        <div className="flex items-center gap-2">
+          <input
+            type="month"
+            value={monthFilter}
+            onChange={(e) => setMonthFilter(e.target.value)}
+            title="Filter per bulan"
+            className="px-3 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-700 bg-white focus:outline-none focus:border-[#00529C]"
+          />
+          {monthFilter && (
+            <button
+              type="button"
+              onClick={() => setMonthFilter('')}
+              title="Reset filter bulan"
+              className="p-2 rounded-xl border border-slate-200 text-slate-500 hover:bg-slate-50 hover:text-slate-800"
+            >
+              <span className="material-symbols-outlined text-[18px]">close</span>
+            </button>
+          )}
+        </div>
 
         <select
           value={statusFilter}
