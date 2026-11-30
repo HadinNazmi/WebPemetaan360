@@ -76,9 +76,8 @@ export default function Navbar() {
 
   return (
     <header
-      className={`site-header ${headerVisible ? 'nav-visible' : 'nav-hidden'} ${
-        headerTheme === 'white' ? 'theme-white' : 'theme-black'
-      }`}
+      className={`site-header ${headerVisible ? 'nav-visible' : 'nav-hidden'} ${headerTheme === 'white' ? 'theme-white' : 'theme-black'
+        }`}
     >
       {/* 1. TOPBAR: LOGO + UTIL LINKS */}
       <div className="topbar">

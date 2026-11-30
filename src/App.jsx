@@ -34,14 +34,17 @@ import UmkmAdminPage from './pages/admin/UmkmAdminPage.jsx';
 import PageHeroAdminPage from './pages/admin/PageHeroAdminPage.jsx';
 import PageTransition from './components/common/PageTransition.jsx';
 
-// Admin TJSL Layout & Pages
+// Admin TJSL Layout & Pages (PRD v2.4 Sistem Informasi Pengelolaan Proposal TJSL)
 import TjslAdminLayout from './components/admin/tjsl/TjslAdminLayout.jsx';
 import TjslDashboardOverviewPage from './pages/admin/tjsl/TjslDashboardOverviewPage.jsx';
-import TjslPilarPage from './pages/admin/tjsl/TjslPilarPage.jsx';
-import TjslProgramPage from './pages/admin/tjsl/TjslProgramPage.jsx';
-import TjslBantuanPage from './pages/admin/tjsl/TjslBantuanPage.jsx';
-import TjslLaporanPage from './pages/admin/tjsl/TjslLaporanPage.jsx';
-import TjslProfilPage from './pages/admin/tjsl/TjslProfilPage.jsx';
+import TjslProposalsListPage from './pages/admin/tjsl/TjslProposalsListPage.jsx';
+import TjslProposalDetailPage from './pages/admin/tjsl/TjslProposalDetailPage.jsx';
+
+// Atasan (Eksekutif) Layout & Pages (PRD v2.4 FR-09 Monitoring & Read-Only)
+import AtasanLayout from './components/atasan/AtasanLayout.jsx';
+import AtasanDashboardOverviewPage from './pages/atasan/AtasanDashboardOverviewPage.jsx';
+import AtasanProposalsListPage from './pages/atasan/AtasanProposalsListPage.jsx';
+import AtasanProposalDetailPage from './pages/atasan/AtasanProposalDetailPage.jsx';
 
 function App() {
   return (
@@ -99,22 +102,35 @@ function App() {
           </Route>
 
           {/* =========================================
-            Dashboard Khusus Admin TJSL (Terproteksi Khusus Role TJSL)
+            Dashboard Khusus Admin TJSL (Sistem Informasi TJSL PRD v2.4)
            ========================================= */}
           <Route
             path="/admin/tjsl"
             element={
-              <RoleProtectedRoute allowedRoles={['admin_tjsl']}>
+              <RoleProtectedRoute allowedRoles={['admin_tjsl', 'superadmin', 'admin']}>
                 <TjslAdminLayout />
               </RoleProtectedRoute>
             }
           >
             <Route index element={<TjslDashboardOverviewPage />} />
-            <Route path="pilar" element={<TjslPilarPage />} />
-            <Route path="program" element={<TjslProgramPage />} />
-            <Route path="bantuan" element={<TjslBantuanPage />} />
-            <Route path="laporan" element={<TjslLaporanPage />} />
-            <Route path="profil" element={<TjslProfilPage />} />
+            <Route path="proposals" element={<TjslProposalsListPage />} />
+            <Route path="proposals/:id" element={<TjslProposalDetailPage />} />
+          </Route>
+
+          {/* =========================================
+            Dashboard Khusus Atasan / Eksekutif CSR (PRD v2.4 FR-09 Read-Only)
+           ========================================= */}
+          <Route
+            path="/atasan"
+            element={
+              <RoleProtectedRoute allowedRoles={['atasan', 'atasan_tjsl', 'superadmin']}>
+                <AtasanLayout />
+              </RoleProtectedRoute>
+            }
+          >
+            <Route index element={<AtasanDashboardOverviewPage />} />
+            <Route path="proposals" element={<AtasanProposalsListPage />} />
+            <Route path="proposals/:id" element={<AtasanProposalDetailPage />} />
           </Route>
 
           {/* Fallback jika route tidak dikenal */}

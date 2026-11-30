@@ -30,8 +30,8 @@ Route::prefix('v1')->group(function () {
     Route::get('/program/{slug}', [PublicContentController::class, 'getProgramDetail']);
     Route::get('/bantuan', [PublicContentController::class, 'getBantuan']);
     Route::get('/artikel', [PublicContentController::class, 'getArtikel']);
-Route::get('/proposal/{nomor}', [PublicContentController::class, 'trackProposal']);
-    Route::get('/proposal/{nomor}', [PublicContentController::class, 'trackProposal']);
+    Route::get('/proposal/{nomor}', [TjslAdminController::class, 'publicTrackProposal']);
+    Route::post('/proposal/track', [TjslAdminController::class, 'publicTrackProposal']);
 
     // Virtual Tour 360 Public API
     Route::get('/tour-360', [Tour360PublicController::class, 'getWilayahList']);
@@ -140,21 +140,26 @@ Route::get('/proposal/{nomor}', [PublicContentController::class, 'trackProposal'
         });
 
         // ==========================================
-        // KHUSUS ROLE ADMIN TJSL
+        // KHUSUS ROLE ADMIN TJSL & ATASAN (Sistem Informasi TJSL PRD v2.4)
         // ==========================================
-        Route::prefix('tjsl')->middleware('role:admin_tjsl')->group(function () {
+        Route::prefix('tjsl')->middleware('role:admin_tjsl,atasan,atasan_tjsl,superadmin')->group(function () {
+            // Dashboard Overview Non Program & Monitoring (Akses Baca: Admin & Atasan)
             Route::get('/stats', [TjslAdminController::class, 'getDashboardStats']);
-            Route::get('/pilar', [TjslAdminController::class, 'getPilarList']);
-            Route::get('/program', [TjslAdminController::class, 'getPrograms']);
-            Route::post('/program', [TjslAdminController::class, 'storeProgram']);
-            Route::put('/program/{id}', [TjslAdminController::class, 'updateProgram']);
-            Route::delete('/program/{id}', [TjslAdminController::class, 'deleteProgram']);
-            Route::get('/bantuan', [TjslAdminController::class, 'getBantuan']);
-            Route::post('/bantuan', [TjslAdminController::class, 'storeBantuan']);
-            Route::put('/bantuan/{id}', [TjslAdminController::class, 'updateBantuan']);
-            Route::delete('/bantuan/{id}', [TjslAdminController::class, 'deleteBantuan']);
-            Route::get('/laporan', [TjslAdminController::class, 'getLaporan']);
-        Route::get('/proposal/{nomor}', [TjslAdminController::class, 'showProposal']);
+            Route::get('/proposals', [TjslAdminController::class, 'getProposals']);
+            Route::get('/proposals/{id}', [TjslAdminController::class, 'showProposalDetail']);
+
+            // Mutasi Data (Hanya Khusus Role Admin TJSL / Superadmin, Atasan TIDAK BISA)
+            Route::middleware('role:admin_tjsl,superadmin')->group(function () {
+                Route::post('/proposals', [TjslAdminController::class, 'storeProposal']);
+                Route::patch('/proposals/{id}/syarat-awal', [TjslAdminController::class, 'updateInitialRequirements']);
+                Route::post('/proposals/{id}/keputusan', [TjslAdminController::class, 'recordDecision']);
+                Route::post('/proposals/{id}/survei', [TjslAdminController::class, 'recordSurvey']);
+                Route::post('/proposals/{id}/surat-persetujuan', [TjslAdminController::class, 'recordApproval']);
+                Route::patch('/proposals/{id}/syarat-spb', [TjslAdminController::class, 'updateSpbRequirements']);
+                Route::post('/proposals/{id}/spb', [TjslAdminController::class, 'storeSpb']);
+                Route::post('/proposals/{id}/gdrive-koperasi', [TjslAdminController::class, 'recordKoperasiArchive']);
+                Route::post('/proposals/{id}/realisasi', [TjslAdminController::class, 'recordTransfer']);
+            });
         });
 
         // 10. Kelola Hero & Banner Halaman

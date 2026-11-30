@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import authService from '../../../services/authService';
+import LogoutModal from '../../common/LogoutModal';
 
 const routeTitleMap = {
   '/admin/tjsl': 'Ringkasan Program TJSL',
@@ -16,6 +17,8 @@ export default function TjslAdminHeader() {
   const navigate = useNavigate();
 
   const [user, setUser] = useState(() => authService.getCurrentUser());
+  const [showLogoutModal, setShowLogoutModal] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
 
   useEffect(() => {
     const currentUser = authService.getCurrentUser();
@@ -24,10 +27,14 @@ export default function TjslAdminHeader() {
     }
   }, []);
 
-  const handleLogout = async () => {
-    if (window.confirm('Apakah Anda yakin ingin keluar dari sesi Admin TJSL?')) {
+  const handleConfirmLogout = async () => {
+    setLoggingOut(true);
+    try {
       await authService.logout();
       navigate('/admin/login', { replace: true });
+    } finally {
+      setLoggingOut(false);
+      setShowLogoutModal(false);
     }
   };
 
@@ -75,15 +82,23 @@ export default function TjslAdminHeader() {
             </div>
             <button
               type="button"
-              onClick={handleLogout}
+              onClick={() => setShowLogoutModal(true)}
               className="ml-1 p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
-              title="Keluar dari Sesi Admin"
+              title="Keluar dari Sesi Admin TJSL"
             >
               <span className="material-symbols-outlined text-[18px]">logout</span>
             </button>
           </div>
         </div>
       </div>
+
+      {/* Modal Popup Konfirmasi Logout */}
+      <LogoutModal
+        isOpen={showLogoutModal}
+        onClose={() => setShowLogoutModal(false)}
+        onConfirm={handleConfirmLogout}
+        loading={loggingOut}
+      />
     </header>
   );
 }

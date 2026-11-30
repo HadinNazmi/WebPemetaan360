@@ -19,9 +19,18 @@ export default function RoleProtectedRoute({ allowedRoles, children }) {
   const hasRole = user && allowedRoles.includes(user.role);
 
   if (!hasRole) {
-    // Role mismatch – redirect ke dashboard yang sesuai dengan rolenya
-    const target = user?.role === 'admin_tjsl' ? '/admin/tjsl' : '/admin';
-    return <Navigate to={target} replace />;
+    // Jika user tersimpan tidak punya role yang valid atau role mismatch
+    if (user?.role === 'admin_tjsl') {
+      return <Navigate to="/admin/tjsl" replace />;
+    } else if (user?.role === 'atasan' || user?.role === 'atasan_tjsl') {
+      return <Navigate to="/atasan" replace />;
+    } else if (user?.role === 'superadmin' || user?.role === 'admin') {
+      return <Navigate to="/admin" replace />;
+    } else {
+      // Role asing / rusak / tidak dikenal -> jangan loop ke /admin, hapus sesi dan arahkan ke login
+      authService.clearSession();
+      return <Navigate to="/admin/login" replace />;
+    }
   }
 
   return children || <>{null}</>;

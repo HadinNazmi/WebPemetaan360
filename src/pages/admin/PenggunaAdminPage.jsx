@@ -138,6 +138,8 @@ export default function PenggunaAdminPage() {
                         className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold ${
                           item.role === 'admin_tjsl'
                             ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                            : item.role === 'atasan' || item.role === 'atasan_tjsl'
+                            ? 'bg-amber-50 text-amber-800 border border-amber-200'
                             : item.role === 'superadmin'
                             ? 'bg-purple-50 text-purple-700 border border-purple-200'
                             : 'bg-blue-50 text-[#00529C] border border-blue-200'
@@ -145,6 +147,8 @@ export default function PenggunaAdminPage() {
                       >
                         {item.role === 'admin_tjsl'
                           ? 'Admin TJSL'
+                          : item.role === 'atasan' || item.role === 'atasan_tjsl'
+                          ? 'Atasan TJSL (Read-Only)'
                           : item.role === 'superadmin'
                           ? 'Super Admin'
                           : 'Admin CSR'}
@@ -219,6 +223,7 @@ export default function PenggunaAdminPage() {
             >
               <option value="admin">Admin CSR</option>
               <option value="admin_tjsl">Admin TJSL</option>
+              <option value="atasan_tjsl">Atasan TJSL (Read-Only Monitoring)</option>
               <option value="superadmin">Super Admin</option>
             </select>
           </div>
