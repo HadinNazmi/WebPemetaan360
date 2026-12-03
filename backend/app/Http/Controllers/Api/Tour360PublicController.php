@@ -99,6 +99,7 @@ class Tour360PublicController extends Controller
                 $q->with([
                     'targetScene:id,nama_scene,slug,foto_panorama,default_pitch,default_yaw',
                     'program:id,nama_program,slug,pilar_kategori,gambar_cover,ringkasan',
+                    'kelompok:id,nama_kelompok,slug,foto_cover,kecamatan',
                 ]);
             },
         ])

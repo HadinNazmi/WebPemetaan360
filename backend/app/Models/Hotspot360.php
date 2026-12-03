@@ -21,6 +21,7 @@ class Hotspot360 extends Model
         'target_pitch',
         'target_yaw',
         'program_id',
+        'kelompok_id',
         'judul_hotspot',
         'deskripsi_hotspot',
         'gambar_popup',
@@ -60,6 +61,14 @@ class Hotspot360 extends Model
     public function program(): BelongsTo
     {
         return $this->belongsTo(ProgramCsr::class, 'program_id');
+    }
+
+    /**
+     * Relasi ke Kelompok Binaan UMKM (jika hotspot ini merujuk ke kelompok di Direktori UMKM).
+     */
+    public function kelompok(): BelongsTo
+    {
+        return $this->belongsTo(KelompokUmkm::class, 'kelompok_id');
     }
 }
 

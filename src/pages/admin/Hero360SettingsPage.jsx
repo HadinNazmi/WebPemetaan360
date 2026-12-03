@@ -28,6 +28,12 @@ export default function Hero360SettingsPage() {
 
   const viewerContainerRef = useRef(null);
   const viewerInstanceRef = useRef(null);
+  const heroSettingsRef = useRef(null);
+  const cameraPosRef = useRef({ pitch: null, yaw: null, hfov: null });
+
+  useEffect(() => {
+    heroSettingsRef.current = heroSettings;
+  }, [heroSettings]);
 
   // 1. Muat data konfigurasi hero dan daftar wilayah
   const loadData = async () => {
@@ -94,12 +100,16 @@ export default function Hero360SettingsPage() {
     });
 
     try {
+      const initPitch = cameraPosRef.current.pitch ?? heroSettings.default_pitch ?? 0;
+      const initYaw = cameraPosRef.current.yaw ?? heroSettings.default_yaw ?? 0;
+      const initHfov = cameraPosRef.current.hfov ?? heroSettings.default_hfov ?? 100;
+
       const viewer = window.pannellum.viewer(viewerContainerRef.current, {
         type: 'equirectangular',
         panorama: panoramaUrl,
-        pitch: heroSettings.default_pitch || 0,
-        yaw: heroSettings.default_yaw || 0,
-        hfov: heroSettings.default_hfov || 100,
+        pitch: initPitch,
+        yaw: initYaw,
+        hfov: initHfov,
         autoLoad: true,
         showZoomCtrl: true,
         showFullscreenCtrl: true,
@@ -108,8 +118,12 @@ export default function Hero360SettingsPage() {
       });
 
       viewer.on('animatefinished', () => {
-        setCurrentPitch(Math.round(viewer.getPitch() * 10) / 10);
-        setCurrentYaw(Math.round(viewer.getYaw() * 10) / 10);
+        const p = Math.round(viewer.getPitch() * 10) / 10;
+        const y = Math.round(viewer.getYaw() * 10) / 10;
+        const h = Math.round(viewer.getHfov() * 10) / 10;
+        cameraPosRef.current = { pitch: p, yaw: y, hfov: h };
+        setCurrentPitch(p);
+        setCurrentYaw(y);
       });
 
       viewerInstanceRef.current = viewer;
@@ -120,6 +134,11 @@ export default function Hero360SettingsPage() {
     return () => {
       if (viewerInstanceRef.current) {
         try {
+          cameraPosRef.current = {
+            pitch: viewerInstanceRef.current.getPitch(),
+            yaw: viewerInstanceRef.current.getYaw(),
+            hfov: viewerInstanceRef.current.getHfov(),
+          };
           viewerInstanceRef.current.destroy();
         } catch (e) {
           // ignore
@@ -151,14 +170,15 @@ export default function Hero360SettingsPage() {
     setAddPinMode(false);
   };
 
-  // Simpan Pin Baru ke Array
-  const handleSavePin = (e) => {
+  // Simpan Pin Baru langsung ke Database
+  const handleSavePin = async (e) => {
     e.preventDefault();
     if (!pinForm.wilayah_id) {
       alert('Pilih kawasan binaan terlebih dahulu.');
       return;
     }
 
+    const currentSettings = heroSettingsRef.current || heroSettings;
     const newPin = {
       id: `pin-${Date.now()}`,
       wilayah_id: parseInt(pinForm.wilayah_id),
@@ -167,32 +187,70 @@ export default function Hero360SettingsPage() {
       label: pinForm.label,
     };
 
-    const updatedPins = [...(heroSettings.pins || []), newPin];
-    setHeroSettings({ ...heroSettings, pins: updatedPins });
-    setPinModalOpen(false);
+    const updatedPins = [...(currentSettings.pins || []), newPin];
+    const updatedSettings = { ...currentSettings, pins: updatedPins };
+
+    setSaving(true);
+    setMessage(null);
+    try {
+      const res = await adminService.updateHero360Settings(updatedSettings);
+      setHeroSettings(res?.data || updatedSettings);
+      setPinModalOpen(false);
+      setMessage({ type: 'success', text: `Pin "${pinForm.label}" berhasil ditambahkan & disimpan ke database!` });
+    } catch (err) {
+      setMessage({ type: 'error', text: 'Gagal menyimpan pin baru: ' + (err.response?.data?.message || err.message) });
+    } finally {
+      setSaving(false);
+    }
   };
 
-  // Hapus Pin
-  const handleDeletePin = (pinId, label) => {
+  // Hapus Pin langsung ke Database
+  const handleDeletePin = async (pinId, label) => {
     if (!window.confirm(`Hapus pin "${label}" dari foto udara kilang ini?`)) return;
-    const updatedPins = (heroSettings.pins || []).filter((p) => (p.id || p.wilayah_id) !== pinId);
-    setHeroSettings({ ...heroSettings, pins: updatedPins });
+
+    const currentSettings = heroSettingsRef.current || heroSettings;
+    const updatedPins = (currentSettings.pins || []).filter((p) => (p.id || p.wilayah_id) !== pinId);
+    const updatedSettings = { ...currentSettings, pins: updatedPins };
+
+    setSaving(true);
+    setMessage(null);
+    try {
+      const res = await adminService.updateHero360Settings(updatedSettings);
+      setHeroSettings(res?.data || updatedSettings);
+      setMessage({ type: 'success', text: `Pin "${label}" berhasil dihapus permanen dari database.` });
+    } catch (err) {
+      setMessage({ type: 'error', text: 'Gagal menghapus pin: ' + (err.response?.data?.message || err.message) });
+    } finally {
+      setSaving(false);
+    }
   };
 
-  // Set sudut kamera saat ini sebagai default view beranda
-  const handleCaptureCurrentView = () => {
+  // Set sudut kamera saat ini sebagai default view beranda & langsung simpan
+  const handleCaptureCurrentView = async () => {
     if (!viewerInstanceRef.current) return;
     const p = Math.round(viewerInstanceRef.current.getPitch() * 10) / 10;
     const y = Math.round(viewerInstanceRef.current.getYaw() * 10) / 10;
     const h = Math.round(viewerInstanceRef.current.getHfov() * 10) / 10;
 
-    setHeroSettings({
-      ...heroSettings,
+    const currentSettings = heroSettingsRef.current || heroSettings;
+    const updatedSettings = {
+      ...currentSettings,
       default_pitch: p,
       default_yaw: y,
       default_hfov: h,
-    });
-    alert(`Sudut pandang tersimpan: Pitch ${p}° | Yaw ${y}° | Zoom FOV ${h}°`);
+    };
+
+    setSaving(true);
+    setMessage(null);
+    try {
+      const res = await adminService.updateHero360Settings(updatedSettings);
+      setHeroSettings(res?.data || updatedSettings);
+      setMessage({ type: 'success', text: `Sudut pandang default tersimpan ke database (Pitch ${p}° | Yaw ${y}° | FOV ${h}°).` });
+    } catch (err) {
+      setMessage({ type: 'error', text: 'Gagal menyimpan sudut pandang: ' + (err.response?.data?.message || err.message) });
+    } finally {
+      setSaving(false);
+    }
   };
 
   // Simpan seluruh konfigurasi ke database

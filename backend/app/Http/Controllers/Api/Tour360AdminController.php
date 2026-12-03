@@ -166,6 +166,7 @@ class Tour360AdminController extends Controller
             'wilayah',
             'hotspots.targetScene:id,nama_scene,foto_panorama',
             'hotspots.program:id,nama_program,slug,pilar_kategori,gambar_cover,ringkasan',
+            'hotspots.kelompok:id,nama_kelompok,slug,foto_cover,kecamatan',
         ])->findOrFail($id);
 
         return response()->json([
@@ -243,6 +244,7 @@ class Tour360AdminController extends Controller
             ->with([
                 'targetScene:id,nama_scene,foto_panorama',
                 'program:id,nama_program,slug,pilar_kategori,gambar_cover,ringkasan',
+                'kelompok:id,nama_kelompok,slug,foto_cover,kecamatan',
             ])
             ->get();
 
@@ -264,6 +266,7 @@ class Tour360AdminController extends Controller
             'target_pitch' => 'nullable|numeric',
             'target_yaw' => 'nullable|numeric',
             'program_id' => 'nullable|integer|exists:program_csr,id',
+            'kelompok_id' => 'nullable|integer|exists:kelompok_umkm,id',
             'judul_hotspot' => 'nullable|string|max:255',
             'deskripsi_hotspot' => 'nullable|string',
             'gambar_popup' => 'nullable|string|max:255',
@@ -304,6 +307,7 @@ class Tour360AdminController extends Controller
         $hotspot->load([
             'targetScene:id,nama_scene,foto_panorama',
             'program:id,nama_program,slug,pilar_kategori,gambar_cover,ringkasan',
+            'kelompok:id,nama_kelompok,slug,foto_cover,kecamatan',
         ]);
 
         return response()->json([
@@ -325,6 +329,7 @@ class Tour360AdminController extends Controller
             'target_pitch' => 'nullable|numeric',
             'target_yaw' => 'nullable|numeric',
             'program_id' => 'nullable|integer|exists:program_csr,id',
+            'kelompok_id' => 'nullable|integer|exists:kelompok_umkm,id',
             'judul_hotspot' => 'nullable|string|max:255',
             'deskripsi_hotspot' => 'nullable|string',
             'gambar_popup' => 'nullable|string|max:255',
@@ -336,6 +341,7 @@ class Tour360AdminController extends Controller
         $hotspot->load([
             'targetScene:id,nama_scene,foto_panorama',
             'program:id,nama_program,slug,pilar_kategori,gambar_cover,ringkasan',
+            'kelompok:id,nama_kelompok,slug,foto_cover,kecamatan',
         ]);
 
         return response()->json([
@@ -438,6 +444,10 @@ class Tour360AdminController extends Controller
             'pins' => 'nullable|array',
             'is_active' => 'nullable|boolean',
         ]);
+
+        if ($request->has('pins') && ! is_array($validated['pins'] ?? null)) {
+            $validated['pins'] = [];
+        }
 
         $hero->update($validated);
 

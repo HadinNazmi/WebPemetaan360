@@ -16,12 +16,6 @@ export default function Tour360ViewerPage() {
   const [isPannellumLoaded, setIsPannellumLoaded] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(true);
 
-  // Modal Pop-up State
-  const [popupModal, setPopupModal] = useState({
-    isOpen: false,
-    hotspot: null,
-  });
-
   const viewerContainerRef = useRef(null);
   const viewerInstanceRef = useRef(null);
 
@@ -93,8 +87,73 @@ export default function Tour360ViewerPage() {
           cssClass: iconClass,
           createTooltipFunc: (hotSpotDiv) => {
             hotSpotDiv.classList.add('cursor-pointer');
-            const title = h.judul_hotspot || (h.target_scene ? h.target_scene.nama_scene : 'Jelajahi Titik');
-            hotSpotDiv.setAttribute('title', title);
+            const title =
+              h.judul_hotspot ||
+              h.kelompok?.nama_kelompok ||
+              h.program?.nama_program ||
+              (h.target_scene ? h.target_scene.nama_scene : 'Jelajahi Titik');
+
+            if (h.tipe === 'direct') {
+              const pill = document.createElement('div');
+              pill.className = 'hotspot-hover-pill';
+              pill.textContent = title;
+              hotSpotDiv.appendChild(pill);
+              return;
+            }
+
+            // Mode 2 & 3: Pop-up ringkas tepat di atas titik saat kursor diarahkan
+            const card = document.createElement('div');
+            card.className = 'hotspot-hover-card';
+
+            const coverSrc = h.gambar_popup
+              ? getFullImageUrl(h.gambar_popup)
+              : h.kelompok?.foto_cover
+              ? getFullImageUrl(h.kelompok.foto_cover)
+              : h.program?.gambar_cover
+              ? getFullImageUrl(h.program.gambar_cover)
+              : h.target_scene?.foto_panorama
+              ? getFullImageUrl(h.target_scene.foto_panorama)
+              : '';
+
+            if (coverSrc) {
+              const img = document.createElement('img');
+              img.src = coverSrc;
+              img.alt = title;
+              img.className = 'w-full h-24 object-cover bg-slate-100';
+              card.appendChild(img);
+            }
+
+            const body = document.createElement('div');
+            body.className = 'p-3';
+
+            const badge = document.createElement('div');
+            badge.className = 'text-[10px] font-bold uppercase tracking-wider text-[#00529C] mb-0.5';
+            badge.textContent =
+              h.tipe === 'popup_then_move' ? 'Navigasi Area' : 'Informasi Binaan CSR';
+            body.appendChild(badge);
+
+            const heading = document.createElement('div');
+            heading.className = 'text-xs font-bold text-slate-900 leading-snug';
+            heading.textContent = title;
+            body.appendChild(heading);
+
+            const descText = h.deskripsi_hotspot || h.program?.ringkasan || '';
+            if (descText) {
+              const desc = document.createElement('p');
+              desc.className = 'text-[11px] text-slate-600 leading-snug mt-1 line-clamp-4';
+              desc.textContent = descText;
+              body.appendChild(desc);
+            }
+
+            if (h.tipe === 'popup_then_move' && h.target_scene_id) {
+              const hint = document.createElement('div');
+              hint.className = 'text-[10px] font-semibold text-[#00529C] mt-2';
+              hint.textContent = 'Klik titik untuk masuk →';
+              body.appendChild(hint);
+            }
+
+            card.appendChild(body);
+            hotSpotDiv.appendChild(card);
           },
           clickHandlerFunc: () => {
             handleHotspotTrigger(h);
@@ -157,27 +216,17 @@ export default function Tour360ViewerPage() {
     };
   }, [scenes]);
 
-  // 3. Tangani Interaksi Hotspot Berdasarkan 3 Mode Aksi
+  // 3. Tangani Klik Hotspot (Khusus Navigasi Scene, tombol info hijau hanya pop-up hover)
   const handleHotspotTrigger = (hotspot) => {
-    // MODE 1: Langsung Berpindah (Navigasi Jalan Instan)
-    if (hotspot.tipe === 'direct' && hotspot.target_scene_id) {
+    if ((hotspot.tipe === 'direct' || hotspot.tipe === 'popup_then_move') && hotspot.target_scene_id) {
       transitionToScene(hotspot.target_scene_id, hotspot.target_pitch, hotspot.target_yaw);
-      return;
     }
-
-    // MODE 2 & MODE 3: Membuka Pop-up Interaktif
-    setPopupModal({
-      isOpen: true,
-      hotspot: hotspot,
-    });
   };
 
   // 4. Transisi Halus Masuk ke Scene Baru (Tetap Mempertahankan Scene Sebelumnya dengan Efek Blur)
   const transitionToScene = (targetSceneId, targetPitch = null, targetYaw = null) => {
     const target = scenes.find((s) => s.id === parseInt(targetSceneId));
     if (!target) return;
-
-    setPopupModal({ isOpen: false, hotspot: null });
 
     const pitch = targetPitch !== null ? targetPitch : target.default_pitch;
     const yaw = targetYaw !== null ? targetYaw : target.default_yaw;
@@ -372,103 +421,6 @@ export default function Tour360ViewerPage() {
                 </button>
               );
             })}
-          </div>
-        </div>
-      )}
-
-      {/* 5. POP-UP MODAL INTERAKTIF (Untuk Mode 2 & Mode 3) */}
-      {popupModal.isOpen && popupModal.hotspot && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="w-full max-w-md bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col animate-in zoom-in-95 duration-200 text-slate-800">
-            {/* Header Modal dengan Logo Pertamina & Tag */}
-            <div className="px-6 py-4 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#00529C]"></span>
-                <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-                  {popupModal.hotspot.tipe === 'popup_then_move' ? 'Navigasi Area Jelajah' : 'Informasi Binaan CSR'}
-                </span>
-              </div>
-              <button
-                onClick={() => setPopupModal({ isOpen: false, hotspot: null })}
-                className="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition"
-              >
-                <span className="material-symbols-outlined text-[20px]">close</span>
-              </button>
-            </div>
-
-            {/* Body Pop-up */}
-            <div className="p-6 flex flex-col gap-4">
-              {/* Gambar / Cover (Jika terhubung ke program atau foto scene target) */}
-              {popupModal.hotspot.program?.gambar_cover ? (
-                <div className="w-full h-44 rounded-xl overflow-hidden bg-slate-100 border border-slate-200 shadow-inner">
-                  <img
-                    src={getFullImageUrl(popupModal.hotspot.program.gambar_cover)}
-                    alt={popupModal.hotspot.program.nama_program}
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-              ) : popupModal.hotspot.target_scene?.foto_panorama ? (
-                <div className="w-full h-40 rounded-xl overflow-hidden bg-slate-100 border border-slate-200 shadow-inner relative group">
-                  <img
-                    src={getFullImageUrl(popupModal.hotspot.target_scene.foto_panorama)}
-                    alt={popupModal.hotspot.target_scene.nama_scene}
-                    className="w-full h-full object-cover"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-900/60 to-transparent flex items-end p-3">
-                    <span className="text-xs font-bold text-white flex items-center gap-1.5">
-                      <span className="material-symbols-outlined text-[16px]">visibility</span>
-                      <span>Preview Lokasi Tujuan</span>
-                    </span>
-                  </div>
-                </div>
-              ) : null}
-
-              {/* Judul & Deskripsi */}
-              <div>
-                <h3 className="text-lg font-bold text-slate-900 leading-snug">
-                  {popupModal.hotspot.judul_hotspot || popupModal.hotspot.program?.nama_program || 'Informasi Lokasi'}
-                </h3>
-                <p className="text-xs text-slate-600 leading-relaxed mt-1.5 whitespace-pre-line">
-                  {popupModal.hotspot.deskripsi_hotspot || popupModal.hotspot.program?.ringkasan || 'Tidak ada deskripsi tambahan.'}
-                </p>
-              </div>
-
-              {/* Action Buttons */}
-              <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
-                <button
-                  type="button"
-                  onClick={() => setPopupModal({ isOpen: false, hotspot: null })}
-                  className="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-semibold transition"
-                >
-                  Tetap di Sini
-                </button>
-
-                {/* Tombol Aksi Sesuai Mode */}
-                {popupModal.hotspot.tipe === 'popup_then_move' && popupModal.hotspot.target_scene_id ? (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      transitionToScene(
-                        popupModal.hotspot.target_scene_id,
-                        popupModal.hotspot.target_pitch,
-                        popupModal.hotspot.target_yaw
-                      )
-                    }
-                    className="px-5 py-2.5 rounded-xl bg-[#00529C] hover:bg-[#003B73] text-white text-xs font-semibold shadow-sm transition flex items-center gap-1.5"
-                  >
-                    <span>{popupModal.hotspot.teks_tombol || 'Masuk ke Area Ini ➔'}</span>
-                  </button>
-                ) : popupModal.hotspot.program?.slug ? (
-                  <Link
-                    to={`/program/${popupModal.hotspot.program.slug}`}
-                    className="px-5 py-2.5 rounded-xl bg-[#00529C] hover:bg-[#003B73] text-white text-xs font-semibold shadow-sm transition flex items-center gap-1.5"
-                  >
-                    <span>{popupModal.hotspot.teks_tombol || 'Buka Profil Program'}</span>
-                    <span className="material-symbols-outlined text-[16px]">open_in_new</span>
-                  </Link>
-                ) : null}
-              </div>
-            </div>
           </div>
         </div>
       )}

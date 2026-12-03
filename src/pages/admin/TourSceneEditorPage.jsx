@@ -2,7 +2,9 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { adminService } from '../../services/adminService';
 import { programService } from '../../services/programService';
+import { umkmService } from '../../services/umkmService';
 import AdminModal from '../../components/admin/AdminModal';
+import AdminImagePicker from '../../components/admin/AdminImagePicker';
 import { getFullImageUrl } from '../../utils/imageUrl';
 import 'pannellum/build/pannellum.css';
 import 'pannellum/build/pannellum.js';
@@ -15,6 +17,7 @@ export default function TourSceneEditorPage() {
   const [currentScene, setCurrentScene] = useState(null);
   const [allScenes, setAllScenes] = useState([]);
   const [programsList, setProgramsList] = useState([]);
+  const [kelompokList, setKelompokList] = useState([]);
   const [hotspots, setHotspots] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -34,6 +37,8 @@ export default function TourSceneEditorPage() {
     tipe: 'direct', // 'direct' | 'popup_only' | 'popup_then_move'
     target_scene_id: '',
     program_id: '',
+    kelompok_id: '',
+    gambar_popup: '',
     judul_hotspot: '',
     deskripsi_hotspot: '',
     teks_tombol: 'Masuk ke Area Ini ➔',
@@ -48,11 +53,12 @@ export default function TourSceneEditorPage() {
   const loadData = async () => {
     setLoading(true);
     try {
-      const [wRes, sRes, sceneDetailRes, progRes] = await Promise.all([
+      const [wRes, sRes, sceneDetailRes, progRes, kelRes] = await Promise.all([
         adminService.getTourWilayah(wilayahId),
         adminService.getTourScenes(wilayahId),
         adminService.getTourScene(sceneId),
         programService.getShowcasePrograms(),
+        umkmService.getAdminKelompokList().catch(() => ({ success: false })),
       ]);
 
       if (wRes?.success) setWilayah(wRes.data);
@@ -62,6 +68,7 @@ export default function TourSceneEditorPage() {
         setHotspots(sceneDetailRes.data.hotspots || []);
       }
       if (progRes?.success) setProgramsList(progRes.data || []);
+      if (kelRes?.success) setKelompokList(kelRes.data || []);
     } catch (err) {
       console.error('Gagal memuat editor scene:', err);
     } finally {
@@ -167,7 +174,9 @@ export default function TourSceneEditorPage() {
     setFormState({
       tipe: 'direct',
       target_scene_id: defaultTarget ? defaultTarget.id : '',
-      program_id: programsList[0]?.id || '',
+      program_id: '',
+      kelompok_id: '',
+      gambar_popup: '',
       judul_hotspot: defaultTarget ? `Menuju ke ${defaultTarget.nama_scene}` : '',
       deskripsi_hotspot: '',
       teks_tombol: 'Masuk ke Area Ini ➔',
@@ -187,6 +196,8 @@ export default function TourSceneEditorPage() {
       tipe: hotspot.tipe || 'direct',
       target_scene_id: hotspot.target_scene_id || '',
       program_id: hotspot.program_id || '',
+      kelompok_id: hotspot.kelompok_id || '',
+      gambar_popup: hotspot.gambar_popup || '',
       judul_hotspot: hotspot.judul_hotspot || '',
       deskripsi_hotspot: hotspot.deskripsi_hotspot || '',
       teks_tombol: hotspot.teks_tombol || 'Masuk ke Area Ini ➔',
@@ -207,6 +218,8 @@ export default function TourSceneEditorPage() {
         yaw: selectedCoords.yaw,
         target_scene_id: formState.tipe !== 'popup_only' && formState.target_scene_id ? parseInt(formState.target_scene_id) : null,
         program_id: formState.tipe === 'popup_only' && formState.program_id ? parseInt(formState.program_id) : null,
+        kelompok_id: formState.tipe === 'popup_only' && formState.kelompok_id ? parseInt(formState.kelompok_id) : null,
+        gambar_popup: formState.gambar_popup || null,
         judul_hotspot: formState.judul_hotspot,
         deskripsi_hotspot: formState.deskripsi_hotspot,
         teks_tombol: formState.teks_tombol,
@@ -534,37 +547,66 @@ export default function TourSceneEditorPage() {
             </div>
           )}
 
-          {/* B. Konten Pop-up Informasi / Program CSR (untuk Mode 2 & Mode 3) */}
+          {/* B. Konten Pop-up Informasi / Kelompok / Program CSR (untuk Mode 2 & Mode 3) */}
           {(formState.tipe === 'popup_only' || formState.tipe === 'popup_then_move') && (
             <div className="flex flex-col gap-3 p-3.5 bg-slate-50 rounded-xl border border-slate-200">
               {formState.tipe === 'popup_only' && (
-                <div className="flex flex-col gap-1.5">
-                  <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">
-                    Tautkan ke Program CSR (Opsional):
-                  </label>
-                  <select
-                    value={formState.program_id}
-                    onChange={(e) => {
-                      const progId = e.target.value;
-                      const prog = programsList.find((p) => p.id === parseInt(progId));
-                      setFormState({
-                        ...formState,
-                        program_id: progId,
-                        judul_hotspot: prog ? prog.judul_program : formState.judul_hotspot,
-                        deskripsi_hotspot: prog ? prog.ringkasan : formState.deskripsi_hotspot,
-                      });
-                    }}
-                    className="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-[#00529C]/20"
-                  >
-                    <option value="">-- Teks Info Umum Bebas (Tanpa Hubungan Program) --</option>
-                    {programsList.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.judul_program} ({p.kategori})
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                <>
+                  <div className="flex flex-col gap-1.5">
+                    <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+                      Hubungkan ke Kelompok Binaan UMKM (Opsional):
+                    </label>
+                    <select
+                      value={formState.kelompok_id}
+                      onChange={(e) => {
+                        setFormState({
+                          ...formState,
+                          kelompok_id: e.target.value,
+                        });
+                      }}
+                      className="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-[#00529C]/20"
+                    >
+                      <option value="">-- Tidak dihubungkan ke Kelompok UMKM --</option>
+                      {kelompokList.map((k) => (
+                        <option key={k.id} value={k.id}>
+                          {k.nama_kelompok} ({k.kecamatan || 'Dumai'})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="flex flex-col gap-1.5">
+                    <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+                      Tautkan ke Program CSR (Opsional):
+                    </label>
+                    <select
+                      value={formState.program_id}
+                      onChange={(e) => {
+                        setFormState({
+                          ...formState,
+                          program_id: e.target.value,
+                        });
+                      }}
+                      className="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-[#00529C]/20"
+                    >
+                      <option value="">-- Tidak ditautkan ke Program CSR --</option>
+                      {programsList.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.judul_program} ({p.kategori})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </>
               )}
+
+              <AdminImagePicker
+                label="Foto Pop-up Kustom (Opsional - Upload Sendiri)"
+                value={formState.gambar_popup || ''}
+                onChange={(val) => setFormState({ ...formState, gambar_popup: val })}
+                folder="tour360/hotspots"
+                helperText="Unggah foto khusus untuk kartu pop-up ini (misal: foto produk/lokasi). Jika kosong, pop-up tampil tanpa foto atau memakai cover tautan."
+              />
 
               <div className="flex flex-col gap-1.5">
                 <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">
