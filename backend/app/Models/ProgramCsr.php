@@ -21,6 +21,7 @@ class ProgramCsr extends Model
         'galeri_foto',
         'lokasi',
         'link_eksternal',
+        'artikel_ids',
         'urutan',
         'is_active',
     ];
@@ -29,6 +30,7 @@ class ProgramCsr extends Model
     {
         return [
             'galeri_foto' => 'array',
+            'artikel_ids' => 'array',
             'urutan' => 'integer',
             'is_active' => 'boolean',
         ];

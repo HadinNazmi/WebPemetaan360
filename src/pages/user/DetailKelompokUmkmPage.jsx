@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
+import PageHero from '../../components/common/PageHero';
+import BackToHomeBar from '../../components/common/BackToHomeBar';
 import CartDrawer from '../../components/cart/CartDrawer';
 import { useCart } from '../../context/CartContext';
 import { umkmService } from '../../services/umkmService';
@@ -46,20 +48,38 @@ export default function DetailKelompokUmkmPage() {
     `Halo ${kelompok?.nama_kelompok || ''}, saya tertarik dengan program kemitraan dan produk binaan CSR Pertamina Patra Niaga.`
   )}`;
 
+  const breadcrumbs = [
+    { label: 'Home', href: '/' },
+    { label: 'Direktori UMKM', href: '/direktori-umkm' },
+    { label: kelompok?.nama_kelompok || 'Detail Kelompok' },
+  ];
+
   return (
     <div className="detail-umkm-page">
       <Navbar />
+
+      {/* Hero Section Banner */}
+      {kelompok && (
+        <PageHero
+          breadcrumbs={breadcrumbs}
+          title={kelompok.nama_kelompok}
+          subtitle={
+            kelompok.angkatan
+              ? `ANGKATAN ${kelompok.angkatan} • KECAMATAN ${kelompok.kecamatan?.toUpperCase() || 'DUMAI'}`
+              : `KECAMATAN ${kelompok.kecamatan?.toUpperCase() || 'DUMAI'}`
+          }
+          backgroundImage={
+            kelompok.foto_cover ||
+            'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1600&q=80'
+          }
+        />
+      )}
+
+      {/* Bar Navigasi Back to Direktori */}
+      <BackToHomeBar to="/direktori-umkm" label="Back to Direktori" />
       <CartDrawer />
 
       <main className="detail-umkm-container">
-        {/* Tombol Kembali */}
-        <Link to="/direktori-umkm" className="detail-umkm-btn-back">
-          <span className="material-symbols-outlined text-[16px]">
-            arrow_back
-          </span>
-          <span>Kembali ke Direktori</span>
-        </Link>
-
         {loading ? (
           <div className="text-center py-24 text-slate-400">
             <span className="material-symbols-outlined spin text-4xl">
@@ -85,28 +105,6 @@ export default function DetailKelompokUmkmPage() {
           </div>
         ) : (
           <>
-            {/* 1. Hero Banner Card */}
-            <div className="detail-umkm-hero">
-              <img
-                src={
-                  kelompok.foto_cover ||
-                  'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1200&q=80'
-                }
-                alt={kelompok.nama_kelompok}
-                className="detail-umkm-hero-bg"
-              />
-              <div className="detail-umkm-hero-overlay">
-                <h1 className="detail-umkm-hero-title">
-                  {kelompok.nama_kelompok}
-                </h1>
-                {kelompok.angkatan && (
-                  <span className="detail-umkm-hero-badge">
-                    {kelompok.angkatan}
-                  </span>
-                )}
-              </div>
-            </div>
-
             {/* Lokasi Tag */}
             <div className="detail-umkm-location-tag">
               <span className="material-symbols-outlined text-[18px]">

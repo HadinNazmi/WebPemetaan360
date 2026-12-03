@@ -12,14 +12,14 @@ export default function InfoTableWidget({ items = [], title }) {
   if (!items || items.length === 0) return null;
 
   return (
-    <div className="w-full mt-10 pt-8 border-t border-slate-200">
+    <div className="w-full">
       {title && (
-        <h4 className="text-base md:text-lg font-bold text-slate-900 mb-4">
+        <h4 className="text-base sm:text-lg font-bold text-slate-900 mb-3">
           {title}
         </h4>
       )}
 
-      <div className="border-t border-slate-200 divide-y divide-slate-200 text-sm">
+      <div className="text-sm">
         {items.map((item, index) => {
           let valueRender = item.value;
 
@@ -57,7 +57,7 @@ export default function InfoTableWidget({ items = [], title }) {
           return (
             <div
               key={index}
-              className="py-3.5 flex flex-col sm:flex-row sm:items-baseline gap-2 sm:gap-6"
+              className="py-1.5 flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3 text-xs sm:text-sm"
             >
               <div className="w-full sm:w-40 md:w-48 font-bold text-slate-900 flex-shrink-0">
                 {item.label}

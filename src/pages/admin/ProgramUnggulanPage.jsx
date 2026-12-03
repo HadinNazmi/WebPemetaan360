@@ -7,6 +7,7 @@ import { getFullImageUrl } from '../../utils/imageUrl';
 
 export default function ProgramUnggulanPage() {
   const [programs, setPrograms] = useState([]);
+  const [articlesList, setArticlesList] = useState([]);
   const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
@@ -20,6 +21,7 @@ export default function ProgramUnggulanPage() {
     deskripsi_lengkap: '',
     lokasi: '',
     link_eksternal: '',
+    artikel_ids: [],
     urutan: 1,
     is_active: true,
   });
@@ -27,12 +29,18 @@ export default function ProgramUnggulanPage() {
   const loadData = async () => {
     setLoading(true);
     try {
-      const res = await adminService.getPrograms();
-      if (res.success && res.data) {
-        setPrograms(res.data);
+      const [progRes, artRes] = await Promise.all([
+        adminService.getPrograms(),
+        adminService.getArtikel().catch(() => ({ success: false })),
+      ]);
+      if (progRes.success && progRes.data) {
+        setPrograms(progRes.data);
+      }
+      if (artRes.success && Array.isArray(artRes.data)) {
+        setArticlesList(artRes.data);
       }
     } catch (err) {
-      console.error('Gagal memuat program CSR:', err);
+      console.error('Gagal memuat program CSR / artikel:', err);
     } finally {
       setLoading(false);
     }
@@ -52,6 +60,7 @@ export default function ProgramUnggulanPage() {
       deskripsi_lengkap: '',
       lokasi: 'Dumai, Riau',
       link_eksternal: '',
+      artikel_ids: [],
       urutan: programs.length + 1,
       is_active: true,
     });
@@ -68,10 +77,26 @@ export default function ProgramUnggulanPage() {
       deskripsi_lengkap: item.deskripsi_lengkap || '',
       lokasi: item.lokasi || '',
       link_eksternal: item.link_eksternal || '',
+      artikel_ids: Array.isArray(item.artikel_ids) ? item.artikel_ids : [],
       urutan: item.urutan || 0,
       is_active: Boolean(item.is_active),
     });
     setModalOpen(true);
+  };
+
+  const handleToggleArticle = (articleId) => {
+    const current = Array.isArray(formState.artikel_ids) ? formState.artikel_ids : [];
+    if (current.includes(articleId)) {
+      setFormState({
+        ...formState,
+        artikel_ids: current.filter((id) => id !== articleId),
+      });
+    } else {
+      setFormState({
+        ...formState,
+        artikel_ids: [...current, articleId],
+      });
+    }
   };
 
   const handleDelete = async (id) => {
@@ -339,6 +364,58 @@ export default function ProgramUnggulanPage() {
               placeholder="Kosongkan jika ingin membuka sub-halaman detail internal"
               className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:ring-2 focus:ring-[#00529C] outline-none"
             />
+          </div>
+
+          {/* Pemilihan Artikel Terkait (Ceklis) */}
+          <div className="flex flex-col gap-1.5 pt-2 border-t border-slate-100">
+            <div className="flex items-center justify-between">
+              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+                Pilih Artikel / Publikasi Terkait
+              </label>
+              <span className="text-[11px] text-slate-500 font-semibold bg-slate-100 px-2 py-0.5 rounded-full">
+                {formState.artikel_ids?.length || 0} dipilih
+              </span>
+            </div>
+            <p className="text-[11px] text-slate-400">
+              Centang artikel berita yang sudah pernah diinput di CMS untuk ditampilkan pada sidebar sub-halaman program ini.
+            </p>
+
+            {articlesList.length === 0 ? (
+              <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-400 text-center">
+                Belum ada artikel publikasi di database. Tambahkan melalui menu 'Publikasi &amp; Siaran Pers'.
+              </div>
+            ) : (
+              <div className="max-h-48 overflow-y-auto border border-slate-200 rounded-xl divide-y divide-slate-100 bg-slate-50/50 p-1">
+                {articlesList.map((art) => {
+                  const isChecked = formState.artikel_ids?.includes(art.id);
+                  return (
+                    <label
+                      key={art.id}
+                      className={`flex items-start gap-2.5 p-2 rounded-lg cursor-pointer transition select-none ${
+                        isChecked ? 'bg-blue-50/70 border border-blue-200/60' : 'hover:bg-slate-100'
+                      }`}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={isChecked}
+                        onChange={() => handleToggleArticle(art.id)}
+                        className="w-4 h-4 text-[#00529C] rounded border-slate-300 mt-0.5 shrink-0"
+                      />
+                      <div className="flex-1 min-w-0">
+                        <span className={`text-xs block line-clamp-1 ${isChecked ? 'font-bold text-[#00529C]' : 'font-medium text-slate-700'}`}>
+                          {art.judul_artikel}
+                        </span>
+                        <div className="flex items-center gap-2 text-[10px] text-slate-400 mt-0.5">
+                          <span className="uppercase font-semibold text-slate-500">{art.kategori_tag || 'CSR'}</span>
+                          <span>&bull;</span>
+                          <span>{art.tanggal_publikasi || 'Tanpa tanggal'}</span>
+                        </div>
+                      </div>
+                    </label>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           <div className="flex items-center gap-2 pt-2">

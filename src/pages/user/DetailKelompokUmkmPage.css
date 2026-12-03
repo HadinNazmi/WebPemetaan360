@@ -7,14 +7,14 @@
   background-color: #f8fafc;
   font-family: 'Montserrat', sans-serif;
   color: #1e293b;
-  padding-top: 130px;
+  padding-top: 0;
   padding-bottom: 120px;
 }
 
 .detail-umkm-container {
   max-width: 1120px;
   margin: 0 auto;
-  padding: 0 20px 100px;
+  padding: 40px 20px 100px;
 }
 
 .detail-umkm-btn-back {

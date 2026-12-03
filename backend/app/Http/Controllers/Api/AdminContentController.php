@@ -224,6 +224,7 @@ class AdminContentController extends Controller
             'galeri_foto' => 'nullable|array',
             'lokasi' => 'nullable|string|max:150',
             'link_eksternal' => 'nullable|string|max:255',
+            'artikel_ids' => 'nullable|array',
             'urutan' => 'integer',
             'is_active' => 'boolean',
         ]);
@@ -252,6 +253,7 @@ class AdminContentController extends Controller
             'galeri_foto' => 'nullable|array',
             'lokasi' => 'nullable|string|max:150',
             'link_eksternal' => 'nullable|string|max:255',
+            'artikel_ids' => 'nullable|array',
             'urutan' => 'integer',
             'is_active' => 'boolean',
         ]);

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import Navbar from '../../components/Navbar.jsx';
 import Footer from '../../components/Footer.jsx';
+import BackToHomeBar from '../../components/common/BackToHomeBar.jsx';
 import PageHero from '../../components/common/PageHero.jsx';
 import DetailLayout from '../../components/common/DetailLayout.jsx';
 import SidebarArticlesWidget from '../../components/common/SidebarArticlesWidget.jsx';
@@ -87,9 +88,12 @@ export default function SistemDetailPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] text-slate-800 flex flex-col font-sans">
+    <div className="min-h-screen bg-white text-slate-800 flex flex-col font-sans">
       {/* 1. Header / Navbar Utama */}
       <Navbar />
+
+      {/* 2. Top Bar Navigasi Reusable (Back to Homepage) */}
+      <BackToHomeBar to="/" label="Back to Homepage" />
 
       {/* 2. Hero Header Sub-Halaman Reusable */}
       <PageHero
@@ -145,16 +149,6 @@ export default function SistemDetailPage() {
           }
         >
           <div className="space-y-8">
-            {/* Navigasi Balik ke Beranda */}
-            <div>
-              <Link
-                to="/"
-                className="inline-flex items-center gap-2 text-xs font-semibold text-blue-700 hover:text-blue-900 bg-blue-50 hover:bg-blue-100 px-3.5 py-1.5 rounded-full transition"
-              >
-                <ArrowLeft size={14} /> Kembali ke Beranda
-              </Link>
-            </div>
-
             {/* Ringkasan & Deskripsi Lengkap */}
             <div className="space-y-4">
               <h2 className="text-2xl font-bold text-slate-900 border-b border-slate-200 pb-3">

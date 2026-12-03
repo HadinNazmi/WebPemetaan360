@@ -70,7 +70,7 @@ class PublicContentController extends Controller
     }
 
     /**
-     * Mengambil detail satu Program CSR berdasarkan slug.
+     * Mengambil detail satu Program CSR berdasarkan slug beserta artikel terkait yang dipilih.
      */
     public function getProgramDetail(string $slug): JsonResponse
     {
@@ -85,9 +85,21 @@ class PublicContentController extends Controller
             ], 404);
         }
 
+        // Ambil artikel terkait yang dipilih oleh admin
+        $relatedArticles = [];
+        if (!empty($program->artikel_ids) && is_array($program->artikel_ids)) {
+            $relatedArticles = ArtikelCsr::whereIn('id', $program->artikel_ids)
+                ->where('is_active', true)
+                ->orderBy('tanggal_publikasi', 'desc')
+                ->get();
+        }
+
+        $programData = $program->toArray();
+        $programData['related_articles'] = $relatedArticles;
+
         return response()->json([
             'success' => true,
-            'data' => $program,
+            'data' => $programData,
         ]);
     }
 
