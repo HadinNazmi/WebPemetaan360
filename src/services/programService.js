@@ -90,6 +90,8 @@ function normalizeProgram(p) {
     sub_title: p.pilar_kategori || p.sub_title || p.category,
     konten_lengkap: p.deskripsi_lengkap || p.konten_lengkap || '',
     ringkasan: p.ringkasan || '',
+    artikel_ids: p.artikel_ids || [],
+    related_articles: p.related_articles || [],
     metadata: Array.isArray(p.metadata) && p.metadata.length > 0
       ? p.metadata
       : [
@@ -227,6 +229,7 @@ export const programService = {
           kategori_filter: 'all',
           judul: a.judul_artikel || a.judul,
           slug: a.slug || `artikel-${a.id}`,
+          sumber_media: a.sumber_media || '',
           gambar: getFullImageUrl(a.gambar_cover) || DEFAULT_HERO_IMAGE,
           fallbackImg: DEFAULT_HERO_IMAGE,
           published_at: a.tanggal_publikasi

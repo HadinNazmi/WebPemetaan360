@@ -63,7 +63,7 @@ class PageHeroController extends Controller
             'title' => 'required|string|max:255',
             'subtitle' => 'nullable|string|max:255',
             'background_image' => 'nullable|string|max:500',
-            'image_file' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120', // Maks 5MB
+            'image_file' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:20480', // Maks 20MB
         ]);
 
         $hero->title = $validated['title'];

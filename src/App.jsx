@@ -8,6 +8,7 @@ import SistemDetailPage from './pages/user/SistemDetailPage.jsx';
 import KatalogProdukPage from './pages/user/KatalogProdukPage.jsx';
 import DirektoriUmkmPage from './pages/user/DirektoriUmkmPage.jsx';
 import DetailKelompokUmkmPage from './pages/user/DetailKelompokUmkmPage.jsx';
+import BeritaCsrPage from './pages/user/BeritaCsrPage.jsx';
 import { CartProvider } from './context/CartContext.jsx';
 
 // Auth & Protection
@@ -45,6 +46,7 @@ function App() {
           <Route path="/ppid" element={<PageTransition><ProgramDetailPage /></PageTransition>} />
           <Route path="/tour-360" element={<PageTransition><Tour360ViewerPage /></PageTransition>} />
           <Route path="/tour-360/:slug" element={<PageTransition><Tour360ViewerPage /></PageTransition>} />
+          <Route path="/berita-csr" element={<PageTransition><BeritaCsrPage /></PageTransition>} />
 
           {/* Halaman UMKM Binaan */}
           <Route path="/katalog-produk" element={<PageTransition><KatalogProdukPage /></PageTransition>} />

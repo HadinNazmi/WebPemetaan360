@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { pageHeroService } from '../../services/pageHeroService';
 import { getFullImageUrl } from '../../utils/imageUrl';
+import { optimizeImageForWeb } from '../../utils/imageOptimizer';
 
 export default function PageHeroAdminPage() {
   const [heroes, setHeroes] = useState([]);
@@ -57,19 +58,20 @@ export default function PageHeroAdminPage() {
     setErrorMsg('');
   };
 
-  const processFile = (file) => {
+  const processFile = async (file) => {
     if (!file) return;
     if (!file.type.startsWith('image/')) {
       setErrorMsg('File harus berupa gambar (JPG, PNG, WEBP, dll).');
       return;
     }
-    if (file.size > 10 * 1024 * 1024) {
-      setErrorMsg('Ukuran file maksimal 10MB.');
+    if (file.size > 30 * 1024 * 1024) {
+      setErrorMsg('Ukuran file maksimal 30MB.');
       return;
     }
     setErrorMsg('');
-    setImageFile(file);
-    setImagePreview(URL.createObjectURL(file));
+    const optimized = await optimizeImageForWeb(file, { maxWidth: 1920, quality: 0.85 });
+    setImageFile(optimized);
+    setImagePreview(URL.createObjectURL(optimized));
   };
 
   const handleFileChange = (e) => {

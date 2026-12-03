@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { programService } from '../../services/programService';
 import './NewsSection.css';
 
@@ -6,8 +7,6 @@ const PLACEHOLDER_IMG = 'https://www.pertamina.com/file/files/2025/05/publikasi-
 
 export default function NewsSection() {
   const [articles, setArticles] = useState([]);
-  const [mainToggle, setMainToggle] = useState('news'); // 'news' | 'magazine'
-  const [activeCategory, setActiveCategory] = useState('all'); // 'all' | 'csr' | 'energia'
 
   useEffect(() => {
     async function loadArticles() {
@@ -25,49 +24,15 @@ export default function NewsSection() {
   return (
     <section className="sec-news-articles" id="berita">
       <div className="wrap-content">
-        {/* Filter Toggle Bar */}
-        <div className="news-top-bar">
-          {/* Toggle News / Magazine */}
-          <div className="news-main-toggle">
-            <button
-              className={`btn-toggle-main ${mainToggle === 'news' ? 'active' : ''}`}
-              type="button"
-              onClick={() => setMainToggle('news')}
-            >
-              News
-            </button>
-            <button
-              className={`btn-toggle-main ${mainToggle === 'magazine' ? 'active' : ''}`}
-              type="button"
-              onClick={() => setMainToggle('magazine')}
-            >
-              Magazine
-            </button>
-          </div>
-
-          {/* Kategori Filter: Siaran Pers, Berita CSR, Berita Energia */}
+        {/* Top Bar: Hanya Tombol Berita CSR di Kanan */}
+        <div className="news-top-bar" style={{ justifyContent: 'flex-end' }}>
           <div className="news-category-pills">
-            <button
-              className={`btn-cat-pill ${activeCategory === 'all' ? 'active' : ''}`}
-              type="button"
-              onClick={() => setActiveCategory('all')}
+            <Link
+              to="/berita-csr"
+              className="btn-cat-pill active inline-flex items-center gap-1.5 no-underline"
             >
-              Siaran Pers
-            </button>
-            <button
-              className={`btn-cat-pill ${activeCategory === 'csr' ? 'active' : ''}`}
-              type="button"
-              onClick={() => setActiveCategory('csr')}
-            >
-              Berita CSR
-            </button>
-            <button
-              className={`btn-cat-pill ${activeCategory === 'energia' ? 'active' : ''}`}
-              type="button"
-              onClick={() => setActiveCategory('energia')}
-            >
-              Berita Energia
-            </button>
+              <span>Berita CSR</span>
+            </Link>
           </div>
         </div>
 
