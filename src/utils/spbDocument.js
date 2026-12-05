@@ -34,6 +34,9 @@ export function downloadSpbDocument(proposal, spbForm = {}) {
   const perihal = proposal?.perihal || proposal?.judul || '-';
   const namaPenerima = proposal?.nama_pengaju || '-';
   const alamat = proposal?.alamat || '-';
+  const namaBank = proposal?.nama_bank || '-';
+  const nomorRekening = proposal?.nomor_rekening || '-';
+  const namaRekening = proposal?.nama_rekening || proposal?.nama_pengaju || '-';
   const untukPembayaran = proposal?.judul || proposal?.perihal || '-';
   const nominal = proposal?.transfer_order?.nominal || proposal?.nominal_disetujui || proposal?.nominal_usulan || 0;
   const nominalFormatted = new Intl.NumberFormat('id-ID').format(nominal);
@@ -135,9 +138,9 @@ export function downloadSpbDocument(proposal, spbForm = {}) {
       <tr><td class="label">Alamat</td><td class="sep">:</td><td>${alamat}</td></tr>
       <tr><td class="label">Untuk Pembayaran</td><td class="sep">:</td><td>${untukPembayaran}</td></tr>
       <tr><td class="label">Sejumlah</td><td class="sep">:</td><td>Rp. ${nominalFormatted},- (${nominalTerbilang})</td></tr>
-      <tr><td class="label">Bank</td><td class="sep">:</td><td>-</td></tr>
-      <tr><td class="label">Nomor Rekening</td><td class="sep">:</td><td>-</td></tr>
-      <tr><td class="label">Nama Rekening</td><td class="sep">:</td><td>${namaPenerima}</td></tr>
+      <tr><td class="label">Bank</td><td class="sep">:</td><td>${namaBank}</td></tr>
+      <tr><td class="label">Nomor Rekening</td><td class="sep">:</td><td>${nomorRekening}</td></tr>
+      <tr><td class="label">Nama Rekening</td><td class="sep">:</td><td>${namaRekening}</td></tr>
       <tr>
         <td class="label">Dokumen</td>
         <td class="sep">:</td>

@@ -50,8 +50,8 @@ export const tjslAdminService = {
   },
 
   // 9. FR-06: Update Verifikasi Berkas SPB
-  async updateSpbRequirements(id, items) {
-    const res = await apiClient.patch(`/admin/tjsl/proposals/${id}/syarat-spb`, { items });
+  async updateSpbRequirements(id, items, bankData = {}) {
+    const res = await apiClient.patch(`/admin/tjsl/proposals/${id}/syarat-spb`, { items, ...bankData });
     return res.data;
   },
 

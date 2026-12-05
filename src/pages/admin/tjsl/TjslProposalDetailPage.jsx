@@ -41,6 +41,11 @@ export default function TjslProposalDetailPage() {
     gdrive_archived: false,
     gdrive_reference: '',
   });
+  const [bankForm, setBankForm] = useState({
+    nama_bank: '',
+    nomor_rekening: '',
+    nama_rekening: '',
+  });
   const [transferForm, setTransferForm] = useState({
     status: 'terkonfirmasi',
     tanggal: new Date().toISOString().split('T')[0],
@@ -85,6 +90,11 @@ export default function TjslProposalDetailPage() {
         if (p.nominal_disetujui && !transferForm.nominal_aktual) {
           setTransferForm((prev) => ({ ...prev, nominal_aktual: p.nominal_disetujui }));
         }
+        setBankForm({
+          nama_bank: p.nama_bank || '',
+          nomor_rekening: p.nomor_rekening || '',
+          nama_rekening: p.nama_rekening || '',
+        });
       }
     } catch (err) {
       console.error('Gagal mengambil data detail proposal:', err);
@@ -188,7 +198,7 @@ export default function TjslProposalDetailPage() {
     setSubmitting(true);
     setMessage({ type: '', text: '' });
     try {
-      const res = await tjslAdminService.updateSpbRequirements(id, spbItems);
+      const res = await tjslAdminService.updateSpbRequirements(id, spbItems, bankForm);
       if (res?.success) {
         setMessage({ type: 'success', text: res.message });
         await loadDetail();
@@ -844,7 +854,7 @@ export default function TjslProposalDetailPage() {
                   {spbItems.length > 0 && spbItems.every((i) => i.status === 'lengkap') && (
                     <button
                       type="button"
-                      onClick={() => downloadSpbDocument(p, spbForm)}
+                      onClick={() => downloadSpbDocument({ ...p, ...bankForm }, spbForm)}
                       className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 shadow-sm transition-colors cursor-pointer"
                     >
                       <span className="material-symbols-outlined text-[16px]">print</span>
@@ -862,50 +872,90 @@ export default function TjslProposalDetailPage() {
                 </div>
               </div>
 
-              {spbItems.map((item, idx) => (
-                <div key={item.id || idx} className="p-3.5 rounded-lg border border-slate-200 bg-slate-50/50 flex flex-col md:flex-row md:items-center justify-between gap-3">
-                  <div className="font-semibold text-xs text-slate-800 flex items-center gap-2">
-                    <span className="w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-[10px]">
-                      {idx + 1}
-                    </span>
-                    <span>{item.nama_syarat}</span>
+              {spbItems.map((item, idx) => {
+                const isRekeningItem = item.nama_syarat?.toLowerCase().includes('rekening');
+                return (
+                <div key={item.id || idx} className="p-3.5 rounded-lg border border-slate-200 bg-slate-50/50 space-y-3">
+                  <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                    <div className="font-semibold text-xs text-slate-800 flex items-center gap-2">
+                      <span className="w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-[10px]">
+                        {idx + 1}
+                      </span>
+                      <span>{item.nama_syarat}</span>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-3">
+                      <select
+                        value={item.status}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setSpbItems((prev) =>
+                            prev.map((it, i) => (it.id === item.id || (!it.id && i === idx) ? { ...it, status: val } : it))
+                          );
+                        }}
+                        className={`px-2.5 py-1.5 rounded text-xs font-semibold border ${
+                          item.status === 'lengkap'
+                            ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
+                            : 'bg-amber-50 text-amber-800 border-amber-300'
+                        }`}
+                      >
+                        <option value="lengkap">Lengkap / Terverifikasi</option>
+                        <option value="belum_lengkap">Belum Lengkap</option>
+                        <option value="perlu_perbaikan">Perlu Perbaikan</option>
+                      </select>
+
+                      <input
+                        type="text"
+                        placeholder="Catatan..."
+                        value={item.catatan || ''}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setSpbItems((prev) =>
+                            prev.map((it, i) => (it.id === item.id || (!it.id && i === idx) ? { ...it, catatan: val } : it))
+                          );
+                        }}
+                        className="px-3 py-1.5 rounded border border-slate-200 text-xs w-64 bg-white"
+                      />
+                    </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-3">
-                    <select
-                      value={item.status}
-                      onChange={(e) => {
-                        const val = e.target.value;
-                        setSpbItems((prev) =>
-                          prev.map((it, i) => (it.id === item.id || (!it.id && i === idx) ? { ...it, status: val } : it))
-                        );
-                      }}
-                      className={`px-2.5 py-1.5 rounded text-xs font-semibold border ${
-                        item.status === 'lengkap'
-                          ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
-                          : 'bg-amber-50 text-amber-800 border-amber-300'
-                      }`}
-                    >
-                      <option value="lengkap">Lengkap / Terverifikasi</option>
-                      <option value="belum_lengkap">Belum Lengkap</option>
-                      <option value="perlu_perbaikan">Perlu Perbaikan</option>
-                    </select>
-
-                    <input
-                      type="text"
-                      placeholder="Catatan..."
-                      value={item.catatan || ''}
-                      onChange={(e) => {
-                        const val = e.target.value;
-                        setSpbItems((prev) =>
-                          prev.map((it, i) => (it.id === item.id || (!it.id && i === idx) ? { ...it, catatan: val } : it))
-                        );
-                      }}
-                      className="px-3 py-1.5 rounded border border-slate-200 text-xs w-64 bg-white"
-                    />
-                  </div>
+                  {isRekeningItem && item.status === 'lengkap' && (
+                    <div className="pt-3 border-t border-slate-200/80 grid grid-cols-1 md:grid-cols-3 gap-3 bg-white p-3 rounded-lg border border-emerald-200/70">
+                      <div>
+                        <label className="block text-[11px] font-semibold text-slate-700 mb-1">Nama Bank</label>
+                        <input
+                          type="text"
+                          placeholder="Contoh: BRI / BNI / Mandiri"
+                          value={bankForm.nama_bank}
+                          onChange={(e) => setBankForm({ ...bankForm, nama_bank: e.target.value })}
+                          className="w-full px-2.5 py-1.5 rounded border border-slate-200 text-xs bg-white focus:outline-none focus:border-[#00529C]"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-semibold text-slate-700 mb-1">Nomor Rekening</label>
+                        <input
+                          type="text"
+                          placeholder="Contoh: 0123-01-000456-50-1"
+                          value={bankForm.nomor_rekening}
+                          onChange={(e) => setBankForm({ ...bankForm, nomor_rekening: e.target.value })}
+                          className="w-full px-2.5 py-1.5 rounded border border-slate-200 text-xs font-mono bg-white focus:outline-none focus:border-[#00529C]"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-semibold text-slate-700 mb-1">Nama Rekening</label>
+                        <input
+                          type="text"
+                          placeholder={p.nama_pengaju || 'Nama pemilik rekening'}
+                          value={bankForm.nama_rekening}
+                          onChange={(e) => setBankForm({ ...bankForm, nama_rekening: e.target.value })}
+                          className="w-full px-2.5 py-1.5 rounded border border-slate-200 text-xs bg-white focus:outline-none focus:border-[#00529C]"
+                        />
+                      </div>
+                    </div>
+                  )}
                 </div>
-              ))}
+                );
+              })}
             </div>
 
             {/* Terbitkan SPB Form */}

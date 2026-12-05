@@ -631,6 +631,9 @@ class TjslAdminController extends Controller
             'items.*.nama_syarat' => 'nullable|string|max:255',
             'items.*.status' => 'required|in:lengkap,belum_lengkap,perlu_perbaikan',
             'items.*.catatan' => 'nullable|string',
+            'nama_bank' => 'nullable|string|max:100',
+            'nomor_rekening' => 'nullable|string|max:100',
+            'nama_rekening' => 'nullable|string|max:200',
         ]);
 
         return DB::transaction(function () use ($proposal, $requirements, $request) {
@@ -658,7 +661,17 @@ class TjslAdminController extends Controller
                 }
             }
 
-            $proposal->update(['status' => 'Pemeriksaan Berkas SPB']);
+            $updateData = ['status' => 'Pemeriksaan Berkas SPB'];
+            if (array_key_exists('nama_bank', $requirements)) {
+                $updateData['nama_bank'] = $requirements['nama_bank'];
+            }
+            if (array_key_exists('nomor_rekening', $requirements)) {
+                $updateData['nomor_rekening'] = $requirements['nomor_rekening'];
+            }
+            if (array_key_exists('nama_rekening', $requirements)) {
+                $updateData['nama_rekening'] = $requirements['nama_rekening'];
+            }
+            $proposal->update($updateData);
 
             return response()->json([
                 'success' => true,
