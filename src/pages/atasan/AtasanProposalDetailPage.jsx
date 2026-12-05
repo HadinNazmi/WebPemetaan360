@@ -55,7 +55,7 @@ const TABS = [
   { key: 'syarat_awal',  icon: 'task_alt',         label: 'Berkas Awal',       desc: 'Dokumen fisik awal' },
   { key: 'survei',       icon: 'location_searching',label: 'Survei Lokasi',     desc: 'Hasil tinjauan lapangan' },
   { key: 'keputusan',    icon: 'how_to_reg',        label: 'Persetujuan',       desc: 'Officer & Manager' },
-  { key: 'persetujuan',  icon: 'assignment_turned_in',label: 'Surat Resmi',    desc: 'Surat persetujuan' },
+  { key: 'persetujuan',  icon: 'assignment_turned_in',label: 'Surat Persetujuan', desc: 'Diberikan CSR ke pengaju' },
   { key: 'spb',          icon: 'folder_special',    label: 'SPB & Arsip',       desc: 'Berkas pencairan' },
   { key: 'transfer',     icon: 'payments',          label: 'Transfer Dana',     desc: 'Realisasi pencairan' },
   { key: 'riwayat',      icon: 'history',           label: 'Riwayat',           desc: 'Kronologi aktivitas' },
@@ -436,8 +436,8 @@ export default function AtasanProposalDetailPage() {
             <div>
               <SectionHeader
                 icon="assignment_turned_in"
-                title="Surat Penetapan Resmi"
-                desc="Surat persetujuan resmi dari manajemen CSR sebagai dasar pencairan dana bantuan"
+                title="Surat Persetujuan"
+                desc="Surat persetujuan yang diberikan oleh pihak CSR kepada pengaju sebagai dasar pencairan dana"
               />
               {p.approval ? (
                 <div className="mt-5">

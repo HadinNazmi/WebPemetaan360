@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { tjslAdminService } from '../../../services/tjslAdminService';
+import { downloadSpbDocument } from '../../../utils/spbDocument';
 
 export default function TjslProposalDetailPage() {
   const { id } = useParams();
@@ -35,7 +36,7 @@ export default function TjslProposalDetailPage() {
   });
   const [spbItems, setSpbItems] = useState([]);
   const [spbForm, setSpbForm] = useState({
-    nomor_spb: `SPB/CSR-DUMAI/${new Date().getFullYear()}/${String(Math.floor(Math.random() * 900) + 100)}`,
+    nomor_spb: `SPB-000/000/PPNKF1500/${new Date().getFullYear()}-S9`,
     tanggal_spb: new Date().toISOString().split('T')[0],
     gdrive_archived: false,
     gdrive_reference: '',
@@ -49,6 +50,7 @@ export default function TjslProposalDetailPage() {
   });
 
   const defaultSpbList = [
+    { nama_syarat: 'Surat Persetujuan Bantuan', status: 'belum_lengkap', catatan: '' },
     { nama_syarat: 'KTP Pengurus', status: 'belum_lengkap', catatan: '' },
     { nama_syarat: 'Invoice / Tagihan', status: 'belum_lengkap', catatan: '' },
     { nama_syarat: 'Kuitansi Bermaterai', status: 'belum_lengkap', catatan: '' },
@@ -66,7 +68,13 @@ export default function TjslProposalDetailPage() {
           setInitialItems(p.initial_requirements.map((r) => ({ ...r })));
         }
         if (p.spb_requirements && p.spb_requirements.length > 0) {
-          setSpbItems(p.spb_requirements.map((r) => ({ ...r })));
+          const existing = p.spb_requirements.map((r) => ({ ...r }));
+          const hasSurat = existing.some((r) => r.nama_syarat === 'Surat Persetujuan Bantuan');
+          setSpbItems(
+            hasSurat
+              ? existing
+              : [{ nama_syarat: 'Surat Persetujuan Bantuan', status: 'belum_lengkap', catatan: '' }, ...existing]
+          );
         } else {
           // Fallback jika proposal belum terisi relasi syarat SPB
           setSpbItems(defaultSpbList);
@@ -377,7 +385,7 @@ export default function TjslProposalDetailPage() {
             { key: 'syarat_awal', icon: 'task_alt', label: '1. Berkas Awal' },
             { key: 'survei', icon: 'location_searching', label: '2. Survei Lokasi' },
             { key: 'keputusan', icon: 'how_to_reg', label: '3. Persetujuan' },
-            { key: 'persetujuan', icon: 'assignment_turned_in', label: '4. Surat Resmi' },
+            { key: 'persetujuan', icon: 'assignment_turned_in', label: '4. Surat Persetujuan' },
             { key: 'spb', icon: 'folder_special', label: '5. SPB & Arsip' },
             { key: 'transfer', icon: 'payments', label: '6. Transfer Dana' },
             { key: 'riwayat', icon: 'history', label: 'Riwayat' },
@@ -747,7 +755,7 @@ export default function TjslProposalDetailPage() {
             {p.approval && (
               <div className="p-4 rounded-xl border border-emerald-200 bg-emerald-50/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
                 <div>
-                  <div className="font-bold text-emerald-900">Surat Persetujuan Resmi Terbit</div>
+                  <div className="font-bold text-emerald-900">Surat Persetujuan Bantuan</div>
                   <div className="text-emerald-700 mt-0.5">
                     No: <strong>{p.approval.nomor_surat}</strong> &bull; Tgl: {p.approval.tanggal_surat} &bull; Oleh: {p.approval.pejabat_penetap}
                   </div>
@@ -830,16 +838,28 @@ export default function TjslProposalDetailPage() {
 
             {/* Checklist Syarat SPB */}
             <div className="space-y-3">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-xs font-bold text-slate-700 uppercase">Checklist Berkas Wajib SPB</span>
-                <button
-                  type="button"
-                  onClick={handleSaveSpbRequirements}
-                  disabled={submitting}
-                  className="px-3 py-1 rounded bg-slate-800 text-white text-xs font-medium hover:bg-slate-900"
-                >
-                  Simpan Verifikasi Berkas
-                </button>
+                <div className="flex flex-wrap items-center gap-2">
+                  {spbItems.length > 0 && spbItems.every((i) => i.status === 'lengkap') && (
+                    <button
+                      type="button"
+                      onClick={() => downloadSpbDocument(p, spbForm)}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 shadow-sm transition-colors cursor-pointer"
+                    >
+                      <span className="material-symbols-outlined text-[16px]">print</span>
+                      Unduh / Cetak SPB
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={handleSaveSpbRequirements}
+                    disabled={submitting}
+                    className="px-3 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-medium hover:bg-slate-900"
+                  >
+                    Simpan Verifikasi Berkas
+                  </button>
+                </div>
               </div>
 
               {spbItems.map((item, idx) => (

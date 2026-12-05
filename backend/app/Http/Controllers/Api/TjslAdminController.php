@@ -627,20 +627,35 @@ class TjslAdminController extends Controller
         $proposal = Proposal::findOrFail($id);
         $requirements = $request->validate([
             'items' => 'required|array',
-            'items.*.id' => 'required|exists:proposal_spb_requirements,id',
+            'items.*.id' => 'nullable|integer',
+            'items.*.nama_syarat' => 'nullable|string|max:255',
             'items.*.status' => 'required|in:lengkap,belum_lengkap,perlu_perbaikan',
             'items.*.catatan' => 'nullable|string',
         ]);
 
         return DB::transaction(function () use ($proposal, $requirements, $request) {
             foreach ($requirements['items'] as $item) {
-                ProposalSpbRequirement::where('id', $item['id'])
-                    ->where('proposal_id', $proposal->id)
-                    ->update([
-                        'status' => $item['status'],
-                        'catatan' => $item['catatan'] ?? null,
-                        'verified_at' => now(),
-                    ]);
+                if (!empty($item['id'])) {
+                    ProposalSpbRequirement::where('id', $item['id'])
+                        ->where('proposal_id', $proposal->id)
+                        ->update([
+                            'status' => $item['status'],
+                            'catatan' => $item['catatan'] ?? null,
+                            'verified_at' => now(),
+                        ]);
+                } elseif (!empty($item['nama_syarat'])) {
+                    ProposalSpbRequirement::updateOrCreate(
+                        [
+                            'proposal_id' => $proposal->id,
+                            'nama_syarat' => $item['nama_syarat'],
+                        ],
+                        [
+                            'status' => $item['status'],
+                            'catatan' => $item['catatan'] ?? null,
+                            'verified_at' => now(),
+                        ]
+                    );
+                }
             }
 
             $proposal->update(['status' => 'Pemeriksaan Berkas SPB']);
