@@ -396,8 +396,9 @@ export default function TjslProposalDetailPage() {
             { key: 'survei', icon: 'location_searching', label: '2. Survei Lokasi' },
             { key: 'keputusan', icon: 'how_to_reg', label: '3. Persetujuan' },
             { key: 'persetujuan', icon: 'assignment_turned_in', label: '4. Surat Persetujuan' },
-            { key: 'spb', icon: 'folder_special', label: '5. SPB & Arsip' },
-            { key: 'transfer', icon: 'payments', label: '6. Transfer Dana' },
+            { key: 'spb', icon: 'receipt_long', label: '5. SPB' },
+            { key: 'gdrive', icon: 'folder_special', label: '6. GDrive Koperasi' },
+            { key: 'transfer', icon: 'payments', label: '7. Transfer Dana' },
             { key: 'riwayat', icon: 'history', label: 'Riwayat' },
           ].map((tab) => {
             const active = activeTab === tab.key;
@@ -957,101 +958,158 @@ export default function TjslProposalDetailPage() {
                 );
               })}
             </div>
+          </div>
+        )}
 
-            {/* Terbitkan SPB Form */}
-            <form onSubmit={handleSaveSpbOrder} className="p-5 rounded-xl border border-purple-100 bg-purple-50/30 space-y-4">
-              <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
-                Penerbitan Surat Perintah Bayar (SPB)
-              </h4>
+        {/* TAB 6: GDRIVE KOPERASI */}
+        {activeTab === 'gdrive' && (
+          <div className="space-y-5">
+            <div>
+              <h3 className="text-sm font-bold text-slate-900">Penerbitan SPB &amp; Pengarsipan GDrive Koperasi</h3>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Terbitkan Surat Perintah Bayar (SPB) dan simpan tautan folder arsip Google Drive Koperasi sebagai prasyarat transfer dana.
+              </p>
+            </div>
 
-              {p.transfer_order ? (
-                <div className="p-3.5 rounded-lg bg-white border border-purple-200 text-xs text-purple-950 flex flex-col gap-1">
-                  <div className="font-bold">SPB Sudah Terbit: {p.transfer_order.nomor_spb}</div>
-                  <div>Tanggal: {p.transfer_order.tanggal_spb} &bull; Nominal: {formatRupiah(p.transfer_order.nominal)}</div>
-                  {p.transfer_order.gdrive_archived && (
-                    <div className="text-emerald-700 font-medium mt-1 flex items-center gap-1.5 flex-wrap">
-                      <span className="material-symbols-outlined text-[16px] text-emerald-600">folder</span>
-                      <span>Tercatat di Arsip GDrive Koperasi:</span>
-                      {p.transfer_order.gdrive_reference && p.transfer_order.gdrive_reference.startsWith('http') ? (
-                        <a
-                          href={p.transfer_order.gdrive_reference}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-[#00529C] hover:text-[#003B73] font-semibold underline break-all inline-flex items-center gap-1 bg-blue-50 px-2 py-0.5 rounded border border-blue-200 transition-colors"
-                        >
-                          <span>Buka Google Drive</span>
-                          <span className="material-symbols-outlined text-[14px]">open_in_new</span>
-                        </a>
-                      ) : (
-                        <span>{p.transfer_order.gdrive_reference || 'Ya'}</span>
-                      )}
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-700 mb-1">Nomor SPB *</label>
-                      <input
-                        type="text"
-                        required
-                        value={spbForm.nomor_spb}
-                        onChange={(e) => setSpbForm({ ...spbForm, nomor_spb: e.target.value })}
-                        className="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs font-mono bg-white"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-700 mb-1">Tanggal SPB *</label>
-                      <input
-                        type="date"
-                        required
-                        value={spbForm.tanggal_spb}
-                        onChange={(e) => setSpbForm({ ...spbForm, tanggal_spb: e.target.value })}
-                        className="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs bg-white"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2 pt-2">
+            {!p.transfer_order ? (
+              <form onSubmit={handleSaveSpbOrder} className="p-5 rounded-xl border border-purple-100 bg-purple-50/30 space-y-4">
+                <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
+                  Penerbitan SPB &amp; Arsip GDrive Koperasi
+                </h4>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">Nomor SPB *</label>
                     <input
-                      type="checkbox"
-                      id="gdrive_archived"
-                      checked={spbForm.gdrive_archived}
-                      onChange={(e) => setSpbForm({ ...spbForm, gdrive_archived: e.target.checked })}
-                      className="rounded text-[#00529C]"
+                      type="text"
+                      required
+                      value={spbForm.nomor_spb}
+                      onChange={(e) => setSpbForm({ ...spbForm, nomor_spb: e.target.value })}
+                      className="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs font-mono bg-white"
                     />
-                    <label htmlFor="gdrive_archived" className="text-xs text-slate-700">
-                      Tandai sudah diarsipkan ke <strong>GDrive Koperasi</strong> (Prasyarat Transfer)
-                    </label>
                   </div>
 
-                  {spbForm.gdrive_archived && (
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-700 mb-1">Tautan / Referensi Folder GDrive</label>
-                      <input
-                        type="text"
-                        placeholder="https://drive.google.com/..."
-                        value={spbForm.gdrive_reference}
-                        onChange={(e) => setSpbForm({ ...spbForm, gdrive_reference: e.target.value })}
-                        className="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs bg-white"
-                      />
-                    </div>
-                  )}
-
-                  <div className="flex justify-end">
-                    <button
-                      type="submit"
-                      disabled={submitting}
-                      className="px-5 py-2 rounded-lg bg-[#00529C] text-white text-xs font-semibold hover:bg-[#003B73] disabled:opacity-50"
-                    >
-                      {submitting ? 'Menyimpan...' : 'Terbitkan SPB'}
-                    </button>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">Tanggal SPB *</label>
+                    <input
+                      type="date"
+                      required
+                      value={spbForm.tanggal_spb}
+                      onChange={(e) => setSpbForm({ ...spbForm, tanggal_spb: e.target.value })}
+                      className="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs bg-white"
+                    />
                   </div>
-                </>
-              )}
-            </form>
+                </div>
+
+                <div className="flex items-center gap-2 pt-1">
+                  <input
+                    type="checkbox"
+                    id="gdrive_archived"
+                    checked={spbForm.gdrive_archived}
+                    onChange={(e) => setSpbForm({ ...spbForm, gdrive_archived: e.target.checked })}
+                    className="rounded text-[#00529C]"
+                  />
+                  <label htmlFor="gdrive_archived" className="text-xs text-slate-700">
+                    Tandai sudah diarsipkan ke <strong>GDrive Koperasi</strong> (Prasyarat Transfer)
+                  </label>
+                </div>
+
+                {spbForm.gdrive_archived && (
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">Tautan / Referensi Folder GDrive</label>
+                    <input
+                      type="text"
+                      placeholder="https://drive.google.com/..."
+                      value={spbForm.gdrive_reference}
+                      onChange={(e) => setSpbForm({ ...spbForm, gdrive_reference: e.target.value })}
+                      className="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs bg-white"
+                    />
+                  </div>
+                )}
+
+                <div className="flex justify-end">
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className="px-5 py-2 rounded-lg bg-[#00529C] text-white text-xs font-semibold hover:bg-[#003B73] disabled:opacity-50"
+                  >
+                    {submitting ? 'Menyimpan...' : 'Simpan & Terbitkan SPB'}
+                  </button>
+                </div>
+              </form>
+            ) : p.transfer_order.gdrive_archived ? (
+              <div className="p-5 rounded-xl border border-emerald-200 bg-emerald-50/50 space-y-2 text-xs">
+                <div className="font-bold text-emerald-900 flex items-center gap-2 text-sm">
+                  <span className="material-symbols-outlined text-[20px] text-emerald-600">check_circle</span>
+                  Sudah Diarsipkan di GDrive Koperasi
+                </div>
+                <div className="text-emerald-800">
+                  No. SPB: <strong className="font-mono">{p.transfer_order.nomor_spb}</strong>
+                </div>
+                {p.transfer_order.gdrive_reference && (
+                  <div className="pt-1">
+                    {p.transfer_order.gdrive_reference.startsWith('http') ? (
+                      <a
+                        href={p.transfer_order.gdrive_reference}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#00529C] text-white text-xs font-semibold hover:bg-[#003B73] transition-colors"
+                      >
+                        <span className="material-symbols-outlined text-[16px]">folder</span>
+                        Buka Folder Google Drive
+                        <span className="material-symbols-outlined text-[15px]">open_in_new</span>
+                      </a>
+                    ) : (
+                      <span className="text-slate-700 font-medium">Referensi: {p.transfer_order.gdrive_reference}</span>
+                    )}
+                  </div>
+                )}
+              </div>
+            ) : (
+              <form
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  setSubmitting(true);
+                  setMessage({ type: '', text: '' });
+                  try {
+                    const res = await tjslAdminService.recordKoperasiArchive(id, {
+                      gdrive_reference: spbForm.gdrive_reference,
+                    });
+                    if (res?.success) {
+                      setMessage({ type: 'success', text: res.message || 'Arsip GDrive Koperasi berhasil disimpan.' });
+                      await loadDetail();
+                    }
+                  } catch (err) {
+                    setMessage({ type: 'error', text: err?.response?.data?.message || 'Gagal menyimpan arsip GDrive.' });
+                  } finally {
+                    setSubmitting(false);
+                  }
+                }}
+                className="p-5 rounded-xl border border-slate-200 bg-slate-50/60 space-y-4"
+              >
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                    Tautan / Referensi Folder GDrive Koperasi *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="https://drive.google.com/..."
+                    value={spbForm.gdrive_reference}
+                    onChange={(e) => setSpbForm({ ...spbForm, gdrive_reference: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-white focus:outline-none focus:border-[#00529C]"
+                  />
+                </div>
+                <div className="flex justify-end">
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className="px-5 py-2 rounded-xl bg-[#00529C] text-white text-xs font-semibold hover:bg-[#003B73] disabled:opacity-50"
+                  >
+                    {submitting ? 'Menyimpan...' : 'Simpan Arsip GDrive'}
+                  </button>
+                </div>
+              </form>
+            )}
           </div>
         )}
 
