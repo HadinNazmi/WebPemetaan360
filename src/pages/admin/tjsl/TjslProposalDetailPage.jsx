@@ -375,8 +375,8 @@ export default function TjslProposalDetailPage() {
         <div className="flex items-center border-b border-slate-200 overflow-x-auto text-xs font-semibold">
           {[
             { key: 'syarat_awal', icon: 'task_alt', label: '1. Berkas Awal' },
-            { key: 'keputusan', icon: 'how_to_reg', label: '2. Persetujuan' },
-            { key: 'survei', icon: 'location_searching', label: '3. Survei Lokasi' },
+            { key: 'survei', icon: 'location_searching', label: '2. Survei Lokasi' },
+            { key: 'keputusan', icon: 'how_to_reg', label: '3. Persetujuan' },
             { key: 'persetujuan', icon: 'assignment_turned_in', label: '4. Surat Resmi' },
             { key: 'spb', icon: 'folder_special', label: '5. SPB & Arsip' },
             { key: 'transfer', icon: 'payments', label: '6. Transfer Dana' },
@@ -553,7 +553,7 @@ export default function TjslProposalDetailPage() {
                     className="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs bg-white"
                   >
                     <option value="Officer">Officer</option>
-                    <option value="Manager">Manager (Area Manager CSR)</option>
+                    <option value="Manager">Manager (Area Manager Comm, Rel & CSR)</option>
                   </select>
                 </div>
 

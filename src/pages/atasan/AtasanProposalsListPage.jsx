@@ -55,14 +55,14 @@ const CATEGORY_TABS = [
 function getStepIndex(status) {
   if (!status) return 1;
   if (['Diterima', 'Perlu Perbaikan'].includes(status)) return 1;
-  if (['Dalam Pemeriksaan', 'Menunggu Persetujuan Officer', 'Menunggu Pemeriksaan Manager'].includes(status)) return 2;
-  if (['Disetujui Manager', 'Survei Dijadwalkan', 'Survei Berlangsung', 'Hasil Survei Diterima'].includes(status)) return 3;
+  if (['Disetujui Manager', 'Survei Dijadwalkan', 'Survei Berlangsung', 'Hasil Survei Diterima'].includes(status)) return 2;
+  if (['Dalam Pemeriksaan', 'Menunggu Persetujuan Officer', 'Menunggu Pemeriksaan Manager'].includes(status)) return 3;
   if (['Surat Persetujuan', 'Pemeriksaan Berkas SPB', 'SPB Terbit', 'Menunggu Transfer'].includes(status)) return 4;
   if (status === 'Transfer Terkonfirmasi') return 5;
   return 1;
 }
 
-const STEPS = ['Berkas Awal', 'Persetujuan', 'Survei', 'SPB', 'Transfer'];
+const STEPS = ['Berkas Awal', 'Survei', 'Persetujuan', 'SPB', 'Transfer'];
 
 export default function AtasanProposalsListPage() {
   const [proposals, setProposals] = useState([]);

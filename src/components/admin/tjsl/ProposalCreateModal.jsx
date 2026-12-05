@@ -8,6 +8,7 @@ export default function ProposalCreateModal({ isOpen, onClose, onSuccess }) {
     perihal: '',
     nama_pengaju: '',
     kontak_pengaju: '',
+    alamat: '',
     tanggal_terima: new Date().toISOString().split('T')[0],
     referensi_arsip: 'RAK-A-01',
     nominal_usulan: '',
@@ -167,6 +168,21 @@ export default function ProposalCreateModal({ isOpen, onClose, onSuccess }) {
                 className="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs focus:outline-none focus:border-[#00529C]"
               />
             </div>
+          </div>
+
+          <div>
+            <label className="block font-semibold text-slate-700 mb-1">
+              Alamat Lengkap / Lokasi <span className="text-rose-500">*</span>
+            </label>
+            <textarea
+              name="alamat"
+              required
+              rows="2"
+              placeholder="Contoh: Jl. Soekarno Hatta No. 12, Kel. Bukit Datuk, Kec. Dumai Selatan"
+              value={formData.alamat}
+              onChange={handleChange}
+              className="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs focus:outline-none focus:border-[#00529C]"
+            />
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

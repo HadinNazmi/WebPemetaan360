@@ -53,8 +53,8 @@ const StatusBadge = ({ status }) => {
 // ─── Tab definitions ──────────────────────────────────────────────────────────
 const TABS = [
   { key: 'syarat_awal',  icon: 'task_alt',         label: 'Berkas Awal',       desc: 'Dokumen fisik awal' },
-  { key: 'keputusan',    icon: 'how_to_reg',        label: 'Persetujuan',       desc: 'Officer & Manager' },
   { key: 'survei',       icon: 'location_searching',label: 'Survei Lokasi',     desc: 'Hasil tinjauan lapangan' },
+  { key: 'keputusan',    icon: 'how_to_reg',        label: 'Persetujuan',       desc: 'Officer & Manager' },
   { key: 'persetujuan',  icon: 'assignment_turned_in',label: 'Surat Resmi',    desc: 'Surat persetujuan' },
   { key: 'spb',          icon: 'folder_special',    label: 'SPB & Arsip',       desc: 'Berkas pencairan' },
   { key: 'transfer',     icon: 'payments',          label: 'Transfer Dana',     desc: 'Realisasi pencairan' },
