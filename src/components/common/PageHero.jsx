@@ -61,7 +61,7 @@ export default function PageHero({
   const finalBgUrl = getFullImageUrl(heroData.background_image) || initialBackgroundImage;
 
   return (
-    <section className="relative w-full overflow-hidden bg-slate-900 text-white min-h-[380px] md:min-h-[500px] flex items-end">
+    <section className="relative w-full overflow-hidden bg-slate-900 text-white min-h-[380px] md:min-h-[500px] flex items-end font-['Montserrat',sans-serif]">
       {/* Background Image */}
       <div className="absolute inset-0 z-0">
         <img
@@ -99,7 +99,7 @@ export default function PageHero({
                         {crumb.label}
                       </Link>
                     ) : (
-                      <span className="text-white font-semibold">
+                      <span className="text-white font-medium">
                         {crumb.label}
                       </span>
                     )}
@@ -112,13 +112,13 @@ export default function PageHero({
 
         {/* Subtitle / Eyebrow (Optional) */}
         {finalSubtitle && (
-          <span className="inline-block text-xs md:text-sm font-semibold tracking-wider uppercase text-blue-400 mb-2">
+          <span className="inline-block text-xs md:text-sm font-medium tracking-wider uppercase text-blue-400 mb-2">
             {finalSubtitle}
           </span>
         )}
 
         {/* Main Big Title */}
-        <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight text-white max-w-4xl drop-shadow-sm">
+        <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-semibold tracking-tight text-white max-w-4xl drop-shadow-sm">
           {finalTitle}
         </h1>
       </div>

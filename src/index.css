@@ -176,35 +176,44 @@ div {
   z-index: 50;
 }
 
-/* Hover Pop-up Card tepat di atas titik hotspot */
+/* Hover Pop-up Card 3D Mengambang tepat di atas titik hotspot */
 .hotspot-hover-card {
   position: absolute;
-  bottom: calc(100% + 14px);
+  bottom: calc(100% + 18px);
   left: 50%;
-  transform: translateX(-50%) translateY(4px);
-  width: 248px;
-  background: #ffffff;
+  transform-origin: bottom center;
+  transform-style: preserve-3d;
+  transform: translateX(-50%) perspective(900px) translateY(14px) rotateX(18deg) scale(0.92);
+  width: 256px;
+  background: rgba(255, 255, 255, 0.97);
+  backdrop-filter: blur(8px);
   color: #1e293b;
-  border-radius: 14px;
-  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.28), 0 0 0 1px rgba(15, 23, 42, 0.08);
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    0 4px 0 0 #cbd5e1,
+    0 22px 45px -10px rgba(15, 23, 42, 0.45),
+    0 10px 24px -6px rgba(0, 82, 156, 0.25);
   overflow: hidden;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+  transition:
+    opacity 0.24s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+    visibility 0.24s ease;
   z-index: 60;
   text-align: left;
 }
 
-.hotspot-hover-card::after {
+.hotspot-hover-card::before {
   content: '';
   position: absolute;
-  top: 100%;
-  left: 50%;
-  transform: translateX(-50%);
-  border-width: 7px;
-  border-style: solid;
-  border-color: #ffffff transparent transparent transparent;
+  inset: 0;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.45) 0%, transparent 45%);
+  pointer-events: none;
+  z-index: 2;
 }
 
 .hotspot-hover-pill {
@@ -227,12 +236,28 @@ div {
   z-index: 60;
 }
 
-.custom-hotspot-nav:hover .hotspot-hover-pill,
-.custom-hotspot-preview:hover .hotspot-hover-card,
-.custom-hotspot-info:hover .hotspot-hover-card {
+.custom-hotspot-nav:hover .hotspot-hover-pill {
   opacity: 1;
   visibility: visible;
   transform: translateX(-50%) translateY(0);
+}
+
+.custom-hotspot-preview:hover .hotspot-hover-card,
+.custom-hotspot-info:hover .hotspot-hover-card,
+.custom-hero-region-pin:hover .hotspot-hover-card {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(-50%) perspective(900px) translateY(0) rotateX(6deg) scale(1);
+  animation: float3dCard 2.8s ease-in-out infinite;
+}
+
+@keyframes float3dCard {
+  0%, 100% {
+    transform: translateX(-50%) perspective(900px) translateY(0px) rotateX(6deg) rotateY(-1.5deg);
+  }
+  50% {
+    transform: translateX(-50%) perspective(900px) translateY(-7px) rotateX(3deg) rotateY(1.5deg);
+  }
 }
 
 @keyframes pulse-hotspot-nav {
@@ -277,6 +302,7 @@ div {
 .custom-hero-region-pin:hover {
   background-color: #00529C;
   box-shadow: 0 0 0 6px rgba(0, 82, 156, 0.5), 0 8px 24px rgba(0, 0, 0, 0.6);
+  z-index: 50;
 }
 
 @keyframes pulse-hero-pin {

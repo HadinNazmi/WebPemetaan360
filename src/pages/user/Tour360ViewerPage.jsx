@@ -14,7 +14,6 @@ export default function Tour360ViewerPage() {
   const [scenes, setScenes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isPannellumLoaded, setIsPannellumLoaded] = useState(false);
-  const [drawerOpen, setDrawerOpen] = useState(true);
 
   const viewerContainerRef = useRef(null);
   const viewerInstanceRef = useRef(null);
@@ -322,19 +321,6 @@ export default function Tour360ViewerPage() {
 
           {/* Action Tools Kanan */}
           <div className="flex items-center gap-2 pointer-events-auto">
-            {/* Toggle Drawer Galeri Titik */}
-            <button
-              onClick={() => setDrawerOpen(!drawerOpen)}
-              className={`p-2.5 rounded-xl backdrop-blur-md border shadow-lg transition active:scale-95 ${
-                drawerOpen
-                  ? 'bg-[#00529C] text-white border-blue-400'
-                  : 'bg-slate-900/85 text-slate-300 border-slate-700/80 hover:text-white'
-              }`}
-              title="Galeri Titik Jelajah"
-            >
-              <span className="material-symbols-outlined text-[20px]">grid_view</span>
-            </button>
-
             {/* Toggle Fullscreen */}
             <button
               onClick={toggleFullscreen}
@@ -362,68 +348,6 @@ export default function Tour360ViewerPage() {
         {/* Lingkaran Merah Pertamina Berputar */}
         <div className="w-12 h-12 rounded-full border-[3.5px] border-white/20 border-t-[#ED1C24] border-r-[#ED1C24] animate-spin shadow-xl"></div>
       </div>
-
-      {/* 3. FLOATING PETUNJUK INTERAKSI (Bawah Kiri) */}
-      <div className="absolute bottom-6 left-6 z-20 hidden md:flex items-center gap-2.5 px-3.5 py-2 rounded-full bg-slate-900/80 backdrop-blur-md border border-slate-700/60 text-white text-xs pointer-events-none shadow-md">
-        <span className="material-symbols-outlined text-[16px] text-amber-400">pan_tool</span>
-        <span className="text-slate-300">Geser untuk memutar 360° | Klik ikon untuk berpindah atau melihat info</span>
-      </div>
-
-      {/* 4. BOTTOM TRAY SCENE DRAWER (Galeri Titik Jelajah) */}
-      {drawerOpen && (
-        <div className="absolute bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:bottom-6 z-20 sm:max-w-xl bg-slate-900/90 backdrop-blur-md border border-slate-700/80 rounded-2xl p-3 shadow-2xl animate-in slide-in-from-bottom-6 duration-300">
-          <div className="flex items-center justify-between pb-2 border-b border-slate-800 px-1">
-            <div className="flex items-center gap-2">
-              <span className="material-symbols-outlined text-[18px] text-amber-400">explore</span>
-              <span className="text-xs font-bold text-white tracking-wide uppercase">
-                Jelajahi Titik Lokasi ({scenes.length})
-              </span>
-            </div>
-            <button
-              onClick={() => setDrawerOpen(false)}
-              className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition"
-            >
-              <span className="material-symbols-outlined text-[16px]">close</span>
-            </button>
-          </div>
-
-          <div className="flex items-center gap-2.5 overflow-x-auto pt-2.5 pb-1">
-            {scenes.map((s) => {
-              const isCurrent = s.id === activeScene?.id;
-              return (
-                <button
-                  key={s.id}
-                  onClick={() => transitionToScene(s.id)}
-                  className={`flex-shrink-0 flex items-center gap-2.5 p-1.5 rounded-xl border text-left transition ${
-                    isCurrent
-                      ? 'border-[#00529C] bg-[#00529C]/30 ring-2 ring-[#00529C]/60 text-white'
-                      : 'border-slate-800 bg-slate-950/60 hover:border-slate-700 text-slate-300 hover:text-white'
-                  }`}
-                >
-                  <div className="w-14 h-10 rounded-lg overflow-hidden bg-slate-800 shrink-0">
-                    <img
-                      src={getFullImageUrl(s.foto_panorama)}
-                      alt={s.nama_scene}
-                      className="w-full h-full object-cover"
-                      onError={(e) => {
-                        e.currentTarget.src = 'https://pannellum.org/images/alma.jpg';
-                      }}
-                    />
-                  </div>
-                  <div className="flex flex-col pr-2">
-                    <span className="text-xs font-bold truncate max-w-[130px]">
-                      {s.nama_scene}
-                    </span>
-                    <span className="text-[10px] text-slate-400">
-                      {s.id === wilayah.initial_scene_id ? '⭐ Titik Awal' : `Titik #${s.urutan}`}
-                    </span>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
     </div>
   );
 }
