@@ -56,7 +56,8 @@ const TABS = [
   { key: 'survei',       icon: 'location_searching',label: 'Survei Lokasi',     desc: 'Hasil tinjauan lapangan' },
   { key: 'keputusan',    icon: 'how_to_reg',        label: 'Persetujuan',       desc: 'Officer & Manager' },
   { key: 'persetujuan',  icon: 'assignment_turned_in',label: 'Surat Persetujuan', desc: 'Diberikan CSR ke pengaju' },
-  { key: 'spb',          icon: 'folder_special',    label: 'SPB & Arsip',       desc: 'Berkas pencairan' },
+  { key: 'spb',          icon: 'receipt_long',      label: 'SPB',               desc: '5 berkas wajib SPB' },
+  { key: 'gdrive',       icon: 'folder_special',    label: 'GDrive Koperasi',   desc: 'Penerbitan & arsip' },
   { key: 'transfer',     icon: 'payments',          label: 'Transfer Dana',     desc: 'Realisasi pencairan' },
   { key: 'riwayat',      icon: 'history',           label: 'Riwayat',           desc: 'Kronologi aktivitas' },
 ];
@@ -174,6 +175,12 @@ export default function AtasanProposalDetailPage() {
               {p.nama_pengaju} &bull; {p.kontak_pengaju}
               {p.referensi_arsip ? ` · Arsip: ${p.referensi_arsip}` : ''}
             </p>
+            {p.alamat && (
+              <p className="text-blue-100/90 text-xs mt-1 flex items-center gap-1">
+                <span className="material-symbols-outlined text-[14px]">location_on</span>
+                {p.alamat}
+              </p>
+            )}
           </div>
 
           {p.nominal_usulan && (
@@ -466,52 +473,77 @@ export default function AtasanProposalDetailPage() {
             </div>
           )}
 
-          {/* ── TAB 5: SPB & GDRIVE ── */}
-          {activeTab === 'spb' && (
+          {/* ── TAB 5: BERKAS SPB (KHUSUS 5 SYARAT) ── */}
+          {activeTab === 'spb' && (() => {
+            const existing = p.spb_requirements || [];
+            const hasSurat = existing.some((r) => r.nama_syarat === 'Surat Persetujuan Bantuan');
+            const spbList = hasSurat
+              ? existing
+              : [{ id: 'surat-persetujuan', nama_syarat: 'Surat Persetujuan Bantuan', status: 'belum_lengkap', catatan: '' }, ...existing];
+
+            return (
+              <div>
+                <SectionHeader
+                  icon="receipt_long"
+                  title="Checklist Berkas Wajib SPB"
+                  desc="Verifikasi 5 berkas wajib Surat Perintah Bayar sebelum penerbitan"
+                />
+
+                {spbList.length > 0 ? (
+                  <div className="mt-5 space-y-3">
+                    {spbList.map((item, idx) => (
+                      <div
+                        key={item.id || idx}
+                        className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl border ${
+                          item.status === 'lengkap'
+                            ? 'bg-emerald-50/60 border-emerald-200'
+                            : 'bg-slate-50 border-slate-200'
+                        }`}
+                      >
+                        <div className="flex items-center gap-3">
+                          <span className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold shrink-0 ${
+                            item.status === 'lengkap' ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-700'
+                          }`}>
+                            {item.status === 'lengkap'
+                              ? <span className="material-symbols-outlined text-[18px]">check</span>
+                              : idx + 1}
+                          </span>
+                          <div>
+                            <p className="text-sm font-semibold text-slate-900">{item.nama_syarat}</p>
+                            {item.catatan && (
+                              <p className="text-xs text-slate-500 mt-0.5 italic">{item.catatan}</p>
+                            )}
+                          </div>
+                        </div>
+                        <StatusBadge status={item.status || 'belum_lengkap'} />
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <EmptyState icon="receipt_long" text="Belum ada verifikasi berkas SPB" />
+                )}
+
+                {(p.nama_bank || p.nomor_rekening || p.nama_rekening) && (
+                  <div className="mt-5 bg-white rounded-xl border border-slate-200 divide-y divide-slate-100">
+                    <InfoRow label="Nama Bank" value={p.nama_bank} />
+                    <InfoRow label="Nomor Rekening" value={p.nomor_rekening} mono />
+                    <InfoRow label="Nama Rekening" value={p.nama_rekening || p.nama_pengaju} />
+                  </div>
+                )}
+              </div>
+            );
+          })()}
+
+          {/* ── TAB 6: GDRIVE KOPERASI ── */}
+          {activeTab === 'gdrive' && (
             <div>
               <SectionHeader
                 icon="folder_special"
-                title="Berkas SPB & Pengarsipan"
-                desc="Verifikasi 4 berkas wajib Surat Perintah Bayar sebelum pencairan"
+                title="Penerbitan SPB & Pengarsipan GDrive Koperasi"
+                desc="Status penerbitan Surat Perintah Bayar dan tautan arsip Google Drive Koperasi"
               />
 
-              {/* Checklist */}
-              {p.spb_requirements && p.spb_requirements.length > 0 ? (
-                <div className="mt-5 space-y-3">
-                  {p.spb_requirements.map((item, idx) => (
-                    <div
-                      key={item.id}
-                      className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl border ${
-                        item.status === 'lengkap'
-                          ? 'bg-emerald-50/60 border-emerald-200'
-                          : 'bg-slate-50 border-slate-200'
-                      }`}
-                    >
-                      <div className="flex items-center gap-3">
-                        <span className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold shrink-0 ${
-                          item.status === 'lengkap' ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-700'
-                        }`}>
-                          {item.status === 'lengkap'
-                            ? <span className="material-symbols-outlined text-[18px]">check</span>
-                            : idx + 1}
-                        </span>
-                        <div>
-                          <p className="text-sm font-semibold text-slate-900">{item.nama_syarat}</p>
-                          {item.catatan && (
-                            <p className="text-xs text-slate-500 mt-0.5 italic">{item.catatan}</p>
-                          )}
-                        </div>
-                      </div>
-                      <StatusBadge status={item.status || 'belum_lengkap'} />
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <EmptyState icon="folder_special" text="Belum ada verifikasi berkas SPB" />
-              )}
-
-              {/* SPB Info */}
-              {p.transfer_order && (
+              {p.transfer_order ? (
                 <div className="mt-5 bg-purple-50 border border-purple-200 rounded-2xl p-5">
                   <div className="flex items-center gap-2 mb-4">
                     <span className="material-symbols-outlined text-[22px] text-purple-600">receipt_long</span>
@@ -549,6 +581,8 @@ export default function AtasanProposalDetailPage() {
                     )}
                   </div>
                 </div>
+              ) : (
+                <EmptyState icon="folder_special" text="SPB belum diterbitkan dan belum diarsipkan ke GDrive Koperasi." />
               )}
             </div>
           )}

@@ -57,12 +57,13 @@ function getStepIndex(status) {
   if (['Diterima', 'Perlu Perbaikan'].includes(status)) return 1;
   if (['Disetujui Manager', 'Survei Dijadwalkan', 'Survei Berlangsung', 'Hasil Survei Diterima'].includes(status)) return 2;
   if (['Dalam Pemeriksaan', 'Menunggu Persetujuan Officer', 'Menunggu Pemeriksaan Manager'].includes(status)) return 3;
-  if (['Surat Persetujuan', 'Pemeriksaan Berkas SPB', 'SPB Terbit', 'Menunggu Transfer'].includes(status)) return 4;
-  if (status === 'Transfer Terkonfirmasi') return 5;
+  if (['Surat Persetujuan', 'Pemeriksaan Berkas SPB'].includes(status)) return 4;
+  if (['SPB Terbit', 'Menunggu Transfer'].includes(status)) return 5;
+  if (status === 'Transfer Terkonfirmasi') return 6;
   return 1;
 }
 
-const STEPS = ['Berkas Awal', 'Survei', 'Persetujuan', 'SPB', 'Transfer'];
+const STEPS = ['Berkas Awal', 'Survei', 'Persetujuan', 'SPB', 'GDrive', 'Transfer'];
 
 export default function AtasanProposalsListPage() {
   const [proposals, setProposals] = useState([]);
@@ -320,13 +321,13 @@ export default function AtasanProposalsListPage() {
 
                 {/* Bagian Bawah: Alur Tahapan Rapi & Persentase */}
                 <div className="mt-5 pt-4 border-t border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                  {/* Track 5 Tahap */}
-                  <div className="grid grid-cols-5 gap-2 flex-1">
+                  {/* Track 6 Tahap */}
+                  <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 flex-1">
                     {STEPS.map((stepLabel, idx) => {
                       const stepNum = idx + 1;
                       const isDone =
                         !isRejected &&
-                        (stepNum < currentStep || (stepNum === 5 && item.status === 'Transfer Terkonfirmasi'));
+                        (stepNum < currentStep || (stepNum === 6 && item.status === 'Transfer Terkonfirmasi'));
                       const isCurrent =
                         !isRejected && stepNum === currentStep && item.status !== 'Transfer Terkonfirmasi';
 
