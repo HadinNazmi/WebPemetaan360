@@ -39,12 +39,15 @@ import TjslAdminLayout from './components/admin/tjsl/TjslAdminLayout.jsx';
 import TjslDashboardOverviewPage from './pages/admin/tjsl/TjslDashboardOverviewPage.jsx';
 import TjslProposalsListPage from './pages/admin/tjsl/TjslProposalsListPage.jsx';
 import TjslProposalDetailPage from './pages/admin/tjsl/TjslProposalDetailPage.jsx';
+import TjslInternalProgramPage from './pages/admin/tjsl/TjslInternalProgramPage.jsx';
+import TjslPicPage from './pages/admin/tjsl/TjslPicPage.jsx';
 
 // Atasan (Eksekutif) Layout & Pages (PRD v2.4 FR-09 Monitoring & Read-Only)
 import AtasanLayout from './components/atasan/AtasanLayout.jsx';
 import AtasanDashboardOverviewPage from './pages/atasan/AtasanDashboardOverviewPage.jsx';
 import AtasanProposalsListPage from './pages/atasan/AtasanProposalsListPage.jsx';
 import AtasanProposalDetailPage from './pages/atasan/AtasanProposalDetailPage.jsx';
+import AtasanInternalProgramPage from './pages/atasan/AtasanInternalProgramPage.jsx';
 
 function App() {
   return (
@@ -115,6 +118,9 @@ function App() {
             <Route index element={<TjslDashboardOverviewPage />} />
             <Route path="proposals" element={<TjslProposalsListPage />} />
             <Route path="proposals/:id" element={<TjslProposalDetailPage />} />
+            <Route path="program" element={<Navigate to="/admin/tjsl/program/terprogram" replace />} />
+            <Route path="program/:kelompok" element={<TjslInternalProgramPage />} />
+            <Route path="pic" element={<TjslPicPage />} />
           </Route>
 
           {/* =========================================
@@ -131,6 +137,8 @@ function App() {
             <Route index element={<AtasanDashboardOverviewPage />} />
             <Route path="proposals" element={<AtasanProposalsListPage />} />
             <Route path="proposals/:id" element={<AtasanProposalDetailPage />} />
+            <Route path="program" element={<Navigate to="/atasan/program/terprogram" replace />} />
+            <Route path="program/:kelompok" element={<AtasanInternalProgramPage />} />
           </Route>
 
           {/* Fallback jika route tidak dikenal */}

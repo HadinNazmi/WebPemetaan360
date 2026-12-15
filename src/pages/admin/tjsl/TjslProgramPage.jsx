@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { tjslAdminService } from '../../../services/tjslAdminService';
 import AdminModal from '../../../components/admin/AdminModal';
+import { ConfirmDeleteModal, SuccessPopupModal } from '../../../components/admin/tjsl/TjslActionModals';
 
 export default function TjslProgramPage() {
   const [programs, setPrograms] = useState([]);
@@ -8,6 +9,9 @@ export default function TjslProgramPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [editingId, setEditingId] = useState(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleting, setDeleting] = useState(false);
+  const [successPopup, setSuccessPopup] = useState(null);
 
   const [formState, setFormState] = useState({
     nama_program: '',
@@ -65,17 +69,25 @@ export default function TjslProgramPage() {
     setModalOpen(true);
   };
 
-  const handleDelete = async (id) => {
-    if (!window.confirm('Apakah Anda yakin ingin menghapus program TJSL ini?')) return;
+  const handleDelete = (item) => {
+    setDeleteTarget(item);
+  };
+
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
     try {
-      const res = await tjslAdminService.deleteProgram(id);
+      setDeleting(true);
+      const res = await tjslAdminService.deleteProgram(deleteTarget.id);
       if (res.success) {
+        setDeleteTarget(null);
         loadData();
       } else {
         alert(res.message);
       }
     } catch (err) {
       alert('Gagal menghapus: ' + (err.response?.data?.message || err.message));
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -83,8 +95,10 @@ export default function TjslProgramPage() {
     e.preventDefault();
     setSaving(true);
     try {
+      const isEditing = Boolean(editingId);
+      const savedName = formState.nama_program;
       let res;
-      if (editingId) {
+      if (isEditing) {
         res = await tjslAdminService.updateProgram(editingId, formState);
       } else {
         res = await tjslAdminService.createProgram(formState);
@@ -93,6 +107,12 @@ export default function TjslProgramPage() {
       if (res.success) {
         setModalOpen(false);
         loadData();
+        setSuccessPopup({
+          title: isEditing ? 'Data Program Diperbarui' : 'Data Program Disimpan',
+          message: isEditing
+            ? `Perubahan pada program "${savedName}" berhasil disimpan.`
+            : `Program "${savedName}" berhasil disimpan.`,
+        });
       } else {
         alert(res.message);
       }
@@ -192,7 +212,7 @@ export default function TjslProgramPage() {
                           <span className="material-symbols-outlined text-[18px]">edit</span>
                         </button>
                         <button
-                          onClick={() => handleDelete(item.id)}
+                          onClick={() => handleDelete(item)}
                           className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition"
                           title="Hapus Program"
                         >
@@ -317,6 +337,26 @@ export default function TjslProgramPage() {
           </div>
         </form>
       </AdminModal>
+
+      <ConfirmDeleteModal
+        open={Boolean(deleteTarget)}
+        title="Hapus Program TJSL?"
+        message={
+          deleteTarget ? (
+            <>
+              Apakah Anda yakin ingin menghapus program{' '}
+              <strong className="text-slate-800">&ldquo;{deleteTarget.nama_program}&rdquo;</strong>?
+            </>
+          ) : (
+            ''
+          )
+        }
+        deleting={deleting}
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={confirmDelete}
+      />
+
+      <SuccessPopupModal popup={successPopup} onClose={() => setSuccessPopup(null)} />
     </div>
   );
 }

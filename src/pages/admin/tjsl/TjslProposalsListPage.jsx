@@ -79,7 +79,17 @@ export default function TjslProposalsListPage() {
   useEffect(() => { fetchProposals(); }, [page, statusFilter]);
 
   const handleSearchSubmit = (e) => { e.preventDefault(); setPage(1); fetchProposals(); };
-  const handleCreateSuccess = (p) => { fetchProposals(); navigate(`/admin/tjsl/proposals/${p.id}`); };
+  const handleCreateSuccess = (p) => {
+    fetchProposals();
+    navigate(`/admin/tjsl/proposals/${p.id}`, {
+      state: {
+        savedPopup: {
+          title: 'Proposal Disimpan',
+          message: `Proposal baru "${p.judul || p.nomor_agenda || 'TJSL'}" berhasil dicatat dan disimpan.`,
+        },
+      },
+    });
+  };
 
   const activeCategory = CATEGORY_TABS.find((t) => t.key === categoryTab);
   const monthFiltered = monthFilter
@@ -90,39 +100,39 @@ export default function TjslProposalsListPage() {
     : monthFiltered;
 
   return (
-    <div className="flex flex-col gap-6 pb-12">
+    <div className="flex flex-col gap-4 sm:gap-6 pb-12">
 
       {/* ── HEADER ──────────────────────────────────── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Daftar Proposal Bantuan</h1>
-          <p className="text-sm text-slate-500 mt-1">
+          <h1 className="text-lg sm:text-2xl font-bold text-slate-900">Daftar Proposal Bantuan</h1>
+          <p className="text-xs sm:text-sm text-slate-500 mt-0.5 sm:mt-1">
             Kelola semua pengajuan proposal masyarakat yang masuk ke loket TJSL.
           </p>
         </div>
         <button
           onClick={() => setIsModalOpen(true)}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#00529C] text-white text-sm font-semibold shadow-sm hover:bg-[#003B73] transition-all self-start sm:self-auto cursor-pointer"
+          className="inline-flex items-center gap-1.5 sm:gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl bg-[#00529C] text-white text-xs sm:text-sm font-semibold shadow-sm hover:bg-[#003B73] transition-all self-start sm:self-auto cursor-pointer"
         >
-          <span className="material-symbols-outlined text-[20px]">add_circle</span>
+          <span className="material-symbols-outlined text-[18px] sm:text-[20px]">add_circle</span>
           Catat Proposal Baru
         </button>
       </div>
 
       {/* ── FILTER & PENCARIAN ──────────────────────── */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col md:flex-row gap-3">
-        <form onSubmit={handleSearchSubmit} className="flex-1 flex gap-2">
-          <div className="relative flex-1">
-            <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-[20px]">search</span>
+      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-3 sm:p-4 grid grid-cols-1 sm:grid-cols-2 lg:flex gap-2.5 sm:gap-3">
+        <form onSubmit={handleSearchSubmit} className="sm:col-span-2 lg:flex-1 flex gap-2">
+          <div className="relative flex-1 min-w-0">
+            <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-[18px] sm:text-[20px]">search</span>
             <input
               type="text"
               placeholder="Cari nama pengaju, judul, atau nomor agenda..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#00529C] focus:ring-2 focus:ring-[#00529C]/20"
+              className="w-full pl-9 sm:pl-10 pr-3 sm:pr-4 py-2 sm:py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#00529C] focus:ring-2 focus:ring-[#00529C]/20"
             />
           </div>
-          <button type="submit" className="px-5 py-2.5 rounded-xl bg-slate-800 text-white text-sm font-semibold hover:bg-slate-900 transition-all">
+          <button type="submit" className="px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl bg-slate-800 text-white text-xs sm:text-sm font-semibold hover:bg-slate-900 transition-all shrink-0">
             Cari
           </button>
         </form>
@@ -133,7 +143,7 @@ export default function TjslProposalsListPage() {
             value={monthFilter}
             onChange={(e) => setMonthFilter(e.target.value)}
             title="Filter per bulan"
-            className="px-3 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-700 bg-white focus:outline-none focus:border-[#00529C]"
+            className="w-full sm:w-auto px-3 py-2 sm:py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm text-slate-700 bg-white focus:outline-none focus:border-[#00529C]"
           />
           {monthFilter && (
             <button
@@ -150,7 +160,7 @@ export default function TjslProposalsListPage() {
         <select
           value={statusFilter}
           onChange={(e) => { setStatusFilter(e.target.value); setCategoryTab('all'); setPage(1); }}
-          className="px-4 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-700 bg-white focus:outline-none focus:border-[#00529C] min-w-[160px]"
+          className="px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm text-slate-700 bg-white focus:outline-none focus:border-[#00529C] min-w-[150px]"
         >
           {statusGroups.map(s => <option key={s.value} value={s.value}>{s.label}</option>)}
         </select>
@@ -206,8 +216,8 @@ export default function TjslProposalsListPage() {
           </div>
         ) : (
           <>
-            {/* Header tabel — hanya tampil di layar lebar */}
-            <div className="hidden md:grid md:grid-cols-[160px_minmax(180px,2fr)_minmax(140px,1.5fr)_135px_175px_95px_96px] gap-4 px-6 py-3 bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider items-center">
+            {/* Header tabel — hanya tampil di desktop xl+ agar tablet tidak sempit/scroll */}
+            <div className="hidden xl:grid xl:grid-cols-[155px_minmax(180px,2fr)_minmax(130px,1.5fr)_130px_170px_90px_92px] gap-4 px-6 py-3 bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider items-center">
               <div>No. Agenda</div>
               <div>Proposal &amp; Pengaju</div>
               <div>Perihal</div>
@@ -217,11 +227,11 @@ export default function TjslProposalsListPage() {
               <div className="text-right">Aksi</div>
             </div>
 
-            <div className="divide-y divide-slate-100">
+            <div className="divide-y divide-slate-100 md:grid md:grid-cols-2 md:divide-y-0 md:gap-3 md:p-4 xl:p-0 xl:gap-0 xl:block xl:divide-y">
               {filteredProposals.map((item) => {
                 const pct = item.completeness?.percentage || 0;
                 return (
-                  <div key={item.id} className="px-6 py-4 hover:bg-slate-50/70 transition-colors flex flex-col md:grid md:grid-cols-[160px_minmax(180px,2fr)_minmax(140px,1.5fr)_135px_175px_95px_96px] md:items-center gap-4">
+                  <div key={item.id} className="px-4 py-3.5 sm:px-5 sm:py-4 md:rounded-xl md:border md:border-slate-200 xl:rounded-none xl:border-0 xl:px-6 hover:bg-slate-50/70 transition-colors flex flex-col xl:grid xl:grid-cols-[155px_minmax(180px,2fr)_minmax(130px,1.5fr)_130px_170px_90px_92px] xl:items-center gap-3 xl:gap-4">
                     {/* No. Agenda */}
                     <div>
                       <div className="font-mono font-bold text-[#00529C] text-sm">{item.nomor_agenda}</div>
@@ -275,11 +285,11 @@ export default function TjslProposalsListPage() {
                     </div>
 
                     {/* Kelengkapan */}
-                    <div className="flex flex-row md:flex-col items-center justify-between md:justify-center gap-2 pt-2 md:pt-0 border-t md:border-t-0 border-slate-100">
-                      <span className="text-xs text-slate-500 font-medium md:hidden">Kelengkapan</span>
-                      <div className="flex items-center md:flex-col gap-2 md:gap-1">
-                        <span className="text-sm font-bold text-slate-800">{pct}%</span>
-                        <div className="w-20 md:w-16 bg-slate-100 rounded-full h-2 overflow-hidden">
+                    <div className="flex flex-row xl:flex-col items-center justify-between xl:justify-center gap-2 pt-2 xl:pt-0 border-t xl:border-t-0 border-slate-100">
+                      <span className="text-xs text-slate-500 font-medium xl:hidden">Kelengkapan</span>
+                      <div className="flex items-center xl:flex-col gap-2 xl:gap-1">
+                        <span className="text-xs sm:text-sm font-bold text-slate-800">{pct}%</span>
+                        <div className="w-20 xl:w-16 bg-slate-100 rounded-full h-2 overflow-hidden">
                           <div
                             className={`h-2 rounded-full transition-all ${pct === 100 ? 'bg-emerald-500' : pct >= 50 ? 'bg-blue-500' : 'bg-amber-400'}`}
                             style={{ width: `${pct}%` }}
@@ -292,7 +302,7 @@ export default function TjslProposalsListPage() {
                     <div>
                       <Link
                         to={`/admin/tjsl/proposals/${item.id}`}
-                        className="w-full md:w-auto justify-center inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#00529C] text-white text-sm font-semibold hover:bg-[#003B73] transition-all whitespace-nowrap"
+                        className="w-full xl:w-auto justify-center inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#00529C] text-white text-xs sm:text-sm font-semibold hover:bg-[#003B73] transition-all whitespace-nowrap"
                       >
                         Buka
                         <span className="material-symbols-outlined text-[16px]">open_in_new</span>

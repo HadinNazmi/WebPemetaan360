@@ -1,5 +1,5 @@
-import React from 'react';
-import { NavLink } from 'react-router-dom';
+import React, { useState } from 'react';
+import { NavLink, useLocation } from 'react-router-dom';
 
 const navItemsAtasan = [
   {
@@ -15,9 +15,37 @@ const navItemsAtasan = [
   },
 ];
 
+const navItemsAtasanProgram = [
+  {
+    to: '/atasan/program/terprogram',
+    label: 'TJSL Terprogram',
+    icon: 'event_available',
+  },
+  {
+    to: '/atasan/program/tidak-terprogram',
+    label: 'TJSL Tidak Terprogram',
+    icon: 'fact_check',
+  },
+  {
+    to: '/atasan/program/support',
+    label: 'Support',
+    icon: 'support_agent',
+  },
+];
+
 export default function AtasanSidebar({ isOpen = false, onClose }) {
+  const location = useLocation();
+  const isProgramRoute = location.pathname.startsWith('/atasan/program');
+  const [programOpen, setProgramOpen] = useState(isProgramRoute || true);
+
   const linkClass = ({ isActive }) =>
     `flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors ${isActive
+      ? 'bg-[#00529C] text-white shadow-sm font-semibold'
+      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+    }`;
+
+  const subLinkClass = ({ isActive }) =>
+    `flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium transition-colors ${isActive
       ? 'bg-[#00529C] text-white shadow-sm font-semibold'
       : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
     }`;
@@ -77,10 +105,46 @@ export default function AtasanSidebar({ isOpen = false, onClose }) {
                   <span>{item.label}</span>
                 </NavLink>
               ))}
+
+              {/* Menu Induk Program TJSL */}
+              <div className="pt-0.5">
+                <button
+                  type="button"
+                  onClick={() => setProgramOpen((v) => !v)}
+                  className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors cursor-pointer ${
+                    isProgramRoute
+                      ? 'bg-blue-50 text-[#00529C] font-semibold'
+                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                  }`}
+                >
+                  <span className="flex items-center gap-3">
+                    <span className="material-symbols-outlined text-[20px]">workspaces</span>
+                    <span>Program TJSL</span>
+                  </span>
+                  <span
+                    className={`material-symbols-outlined text-[18px] transition-transform duration-200 ${
+                      programOpen ? 'rotate-180' : ''
+                    }`}
+                  >
+                    expand_more
+                  </span>
+                </button>
+
+                {programOpen && (
+                  <div className="mt-1 ml-4 pl-3 border-l border-slate-200 space-y-1">
+                    {navItemsAtasanProgram.map((item) => (
+                      <NavLink key={item.to} to={item.to} onClick={onClose} className={subLinkClass}>
+                        <span className="material-symbols-outlined text-[18px]">{item.icon}</span>
+                        <span>{item.label}</span>
+                      </NavLink>
+                    ))}
+                  </div>
+                )}
+              </div>
             </nav>
           </div>
 
-          <div className="pt-2">
+          {/* <div className="pt-2">
             <div className="px-3.5 mb-2 text-[10px] font-bold text-slate-400 tracking-wider uppercase">
               Informasi Akses
             </div>
@@ -93,16 +157,16 @@ export default function AtasanSidebar({ isOpen = false, onClose }) {
                 Hak akses Atasan diperuntukkan memantau tahapan syarat, persentase kelengkapan, dan realisasi anggaran secara transparan tanpa mengubah data administratif.
               </p>
             </div>
-          </div>
+          </div> */}
         </div>
 
         {/* Footer Info */}
-        <div className="p-3 border-t border-slate-100 bg-slate-50/50">
+        {/* <div className="p-3 border-t border-slate-100 bg-slate-50/50">
           <div className="flex items-center gap-2.5 px-2 py-1.5">
             <div className="w-2 h-2 rounded-full bg-blue-600 animate-pulse"></div>
             <span className="text-[11px] font-medium text-slate-600">Sesi Atasan Aktif</span>
           </div>
-        </div>
+        </div> */}
       </aside>
     </>
   );

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { tjslAdminService } from '../../../services/tjslAdminService';
 import AdminModal from '../../../components/admin/AdminModal';
+import { ConfirmDeleteModal, SuccessPopupModal } from '../../../components/admin/tjsl/TjslActionModals';
 
 export default function TjslBantuanPage() {
   const [bantuanList, setBantuanList] = useState([]);
@@ -8,6 +9,9 @@ export default function TjslBantuanPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [editingId, setEditingId] = useState(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleting, setDeleting] = useState(false);
+  const [successPopup, setSuccessPopup] = useState(null);
 
   const [formState, setFormState] = useState({
     judul_bantuan: '',
@@ -59,17 +63,25 @@ export default function TjslBantuanPage() {
     setModalOpen(true);
   };
 
-  const handleDelete = async (id) => {
-    if (!window.confirm('Yakin ingin menghapus agenda bantuan TJSL ini?')) return;
+  const handleDelete = (item) => {
+    setDeleteTarget(item);
+  };
+
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
     try {
-      const res = await tjslAdminService.deleteBantuan(id);
+      setDeleting(true);
+      const res = await tjslAdminService.deleteBantuan(deleteTarget.id);
       if (res.success) {
+        setDeleteTarget(null);
         loadData();
       } else {
         alert(res.message);
       }
     } catch (err) {
       alert('Gagal menghapus: ' + (err.response?.data?.message || err.message));
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -77,8 +89,10 @@ export default function TjslBantuanPage() {
     e.preventDefault();
     setSaving(true);
     try {
+      const isEditing = Boolean(editingId);
+      const savedTitle = formState.judul_bantuan;
       let res;
-      if (editingId) {
+      if (isEditing) {
         res = await tjslAdminService.updateBantuan(editingId, formState);
       } else {
         res = await tjslAdminService.createBantuan(formState);
@@ -87,6 +101,12 @@ export default function TjslBantuanPage() {
       if (res.success) {
         setModalOpen(false);
         loadData();
+        setSuccessPopup({
+          title: isEditing ? 'Data Bantuan Diperbarui' : 'Data Bantuan Disimpan',
+          message: isEditing
+            ? `Perubahan pada bantuan "${savedTitle}" berhasil disimpan.`
+            : `Agenda bantuan "${savedTitle}" berhasil disimpan.`,
+        });
       } else {
         alert(res.message);
       }
@@ -164,7 +184,7 @@ export default function TjslBantuanPage() {
                   Edit
                 </button>
                 <button
-                  onClick={() => handleDelete(item.id)}
+                  onClick={() => handleDelete(item)}
                   className="px-3 py-1.5 rounded-lg text-xs font-semibold text-red-500 hover:text-red-700 hover:bg-red-50 transition"
                 >
                   Hapus
@@ -253,6 +273,26 @@ export default function TjslBantuanPage() {
           </div>
         </form>
       </AdminModal>
+
+      <ConfirmDeleteModal
+        open={Boolean(deleteTarget)}
+        title="Hapus Agenda Bantuan?"
+        message={
+          deleteTarget ? (
+            <>
+              Apakah Anda yakin ingin menghapus agenda bantuan{' '}
+              <strong className="text-slate-800">&ldquo;{deleteTarget.judul_bantuan}&rdquo;</strong>?
+            </>
+          ) : (
+            ''
+          )
+        }
+        deleting={deleting}
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={confirmDelete}
+      />
+
+      <SuccessPopupModal popup={successPopup} onClose={() => setSuccessPopup(null)} />
     </div>
   );
 }

@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\Api\AdminContentController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\InternalPicController;
+use App\Http\Controllers\Api\InternalProgramController;
 use App\Http\Controllers\Api\PageHeroController;
 use App\Http\Controllers\Api\PublicContentController;
 use App\Http\Controllers\Api\TjslAdminController;
@@ -148,8 +150,21 @@ Route::prefix('v1')->group(function () {
             Route::get('/proposals', [TjslAdminController::class, 'getProposals']);
             Route::get('/proposals/{id}', [TjslAdminController::class, 'showProposalDetail']);
 
+            // Program TJSL & PROPER (Jalur Internal - Akses Baca: Admin & Atasan)
+            Route::get('/internal-programs', [InternalProgramController::class, 'index']);
+            Route::get('/internal-pics', [InternalPicController::class, 'index']);
+
             // Mutasi Data (Hanya Khusus Role Admin TJSL / Superadmin, Atasan TIDAK BISA)
             Route::middleware('role:admin_tjsl,superadmin')->group(function () {
+                Route::post('/internal-pics', [InternalPicController::class, 'store']);
+                Route::patch('/internal-pics/{id}', [InternalPicController::class, 'update']);
+                Route::delete('/internal-pics/{id}', [InternalPicController::class, 'destroy']);
+
+                Route::post('/internal-programs', [InternalProgramController::class, 'store']);
+                Route::patch('/internal-programs/{id}', [InternalProgramController::class, 'update']);
+                Route::delete('/internal-programs/{id}', [InternalProgramController::class, 'destroy']);
+                Route::patch('/internal-programs/{id}/steps/{stepId}', [InternalProgramController::class, 'updateStep']);
+
                 Route::post('/proposals', [TjslAdminController::class, 'storeProposal']);
                 Route::patch('/proposals/{id}/syarat-awal', [TjslAdminController::class, 'updateInitialRequirements']);
                 Route::post('/proposals/{id}/keputusan', [TjslAdminController::class, 'recordDecision']);

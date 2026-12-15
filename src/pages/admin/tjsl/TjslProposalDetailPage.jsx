@@ -1,15 +1,18 @@
 import React, { useEffect, useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, useLocation, Link } from 'react-router-dom';
 import { tjslAdminService } from '../../../services/tjslAdminService';
 import { downloadSpbDocument } from '../../../utils/spbDocument';
+import { SuccessPopupModal } from '../../../components/admin/tjsl/TjslActionModals';
 
 export default function TjslProposalDetailPage() {
   const { id } = useParams();
+  const location = useLocation();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [activeTab, setActiveTab] = useState('syarat_awal'); // syarat_awal, keputusan, survei, persetujuan, spb, transfer, riwayat
   const [message, setMessage] = useState({ type: '', text: '' });
+  const [successPopup, setSuccessPopup] = useState(() => location.state?.savedPopup || null);
 
   // State Formulir Tambahan
   const [initialItems, setInitialItems] = useState([]);
@@ -124,6 +127,7 @@ export default function TjslProposalDetailPage() {
       const res = await tjslAdminService.updateInitialRequirements(id, initialItems);
       if (res?.success) {
         setMessage({ type: 'success', text: res.message });
+        setSuccessPopup({ title: 'Data Berhasil Disimpan', message: res.message || 'Pemeriksaan berkas berhasil disimpan.' });
         await loadDetail();
       }
     } catch (err) {
@@ -142,6 +146,7 @@ export default function TjslProposalDetailPage() {
       const res = await tjslAdminService.recordDecision(id, decisionForm);
       if (res?.success) {
         setMessage({ type: 'success', text: res.message });
+        setSuccessPopup({ title: 'Keputusan Disimpan', message: res.message || 'Keputusan pejabat berhasil disimpan.' });
         await loadDetail();
       }
     } catch (err) {
@@ -163,6 +168,7 @@ export default function TjslProposalDetailPage() {
       });
       if (res?.success) {
         setMessage({ type: 'success', text: res.message });
+        setSuccessPopup({ title: 'Data Survei Disimpan', message: res.message || 'Data survei berhasil disimpan.' });
         await loadDetail();
       }
     } catch (err) {
@@ -184,6 +190,7 @@ export default function TjslProposalDetailPage() {
       });
       if (res?.success) {
         setMessage({ type: 'success', text: res.message });
+        setSuccessPopup({ title: 'Surat Persetujuan Disimpan', message: res.message || 'Surat persetujuan berhasil disimpan.' });
         await loadDetail();
       }
     } catch (err) {
@@ -201,6 +208,7 @@ export default function TjslProposalDetailPage() {
       const res = await tjslAdminService.updateSpbRequirements(id, spbItems, bankForm);
       if (res?.success) {
         setMessage({ type: 'success', text: res.message });
+        setSuccessPopup({ title: 'Berkas SPB Disimpan', message: res.message || 'Verifikasi berkas SPB berhasil disimpan.' });
         await loadDetail();
       }
     } catch (err) {
@@ -219,6 +227,7 @@ export default function TjslProposalDetailPage() {
       const res = await tjslAdminService.storeSpb(id, spbForm);
       if (res?.success) {
         setMessage({ type: 'success', text: res.message });
+        setSuccessPopup({ title: 'SPB Diterbitkan', message: res.message || 'Data SPB berhasil disimpan.' });
         await loadDetail();
       }
     } catch (err) {
@@ -240,6 +249,7 @@ export default function TjslProposalDetailPage() {
       });
       if (res?.success) {
         setMessage({ type: 'success', text: res.message });
+        setSuccessPopup({ title: 'Realisasi Transfer Disimpan', message: res.message || 'Realisasi transfer berhasil dicatat.' });
         await loadDetail();
       }
     } catch (err) {
@@ -369,7 +379,7 @@ export default function TjslProposalDetailPage() {
         </div>
 
         {/* Indikator Tiap Kategori */}
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 text-xs">
           {Object.entries(completeness.categories).map(([key, cat]) => (
             <div
               key={key}
@@ -406,7 +416,7 @@ export default function TjslProposalDetailPage() {
               <button
                 key={tab.key}
                 onClick={() => setActiveTab(tab.key)}
-                className={`flex flex-col items-center gap-1 px-5 py-3.5 transition-colors whitespace-nowrap border-b-2 min-w-[105px] ${
+                className={`flex flex-col items-center gap-1 px-3 sm:px-5 py-2.5 sm:py-3.5 transition-colors whitespace-nowrap border-b-2 min-w-[88px] sm:min-w-[105px] ${
                   active
                     ? 'border-[#00529C] text-[#00529C] bg-blue-50/60'
                     : 'border-transparent text-slate-500 hover:text-slate-800 hover:bg-slate-50'
@@ -422,7 +432,7 @@ export default function TjslProposalDetailPage() {
         </div>
 
       {/* 4. Konten Tab Aktif */}
-      <div className="p-6 md:p-8">
+      <div className="p-4 sm:p-6 md:p-8">
         {/* TAB 1: PEMERIKSAAN BERKAS AWAL (FR-01, FR-02, FR-12) */}
         {activeTab === 'syarat_awal' && (
           <form onSubmit={handleSaveInitialRequirements} className="space-y-5">
@@ -473,7 +483,7 @@ export default function TjslProposalDetailPage() {
                           prev.map((it) => (it.id === item.id ? { ...it, catatan: val } : it))
                         );
                       }}
-                      className="px-3 py-1.5 rounded border border-slate-200 text-xs w-64 bg-white"
+                      className="px-3 py-1.5 rounded border border-slate-200 text-xs w-full sm:w-64 bg-white"
                     />
                   </div>
                 </div>
@@ -915,7 +925,7 @@ export default function TjslProposalDetailPage() {
                             prev.map((it, i) => (it.id === item.id || (!it.id && i === idx) ? { ...it, catatan: val } : it))
                           );
                         }}
-                        className="px-3 py-1.5 rounded border border-slate-200 text-xs w-64 bg-white"
+                        className="px-3 py-1.5 rounded border border-slate-200 text-xs w-full sm:w-64 bg-white"
                       />
                     </div>
                   </div>
@@ -1272,6 +1282,8 @@ export default function TjslProposalDetailPage() {
         )}
       </div>
       </div>
+
+      <SuccessPopupModal popup={successPopup} onClose={() => setSuccessPopup(null)} />
     </div>
   );
 }

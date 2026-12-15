@@ -1,10 +1,27 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import authService from '../../services/authService';
 import LogoutModal from '../common/LogoutModal';
 
+const atasanTitleMap = {
+  '/atasan': 'Dashboard Monitoring',
+  '/atasan/proposals': 'Data Pengajuan Proposal',
+  '/atasan/program': 'Program TJSL',
+  '/atasan/program/terprogram': 'Program TJSL / TJSL Terprogram',
+  '/atasan/program/tidak-terprogram': 'Program TJSL / TJSL Tidak Terprogram',
+  '/atasan/program/support': 'Program TJSL / Support',
+};
+
+function resolveAtasanTitle(pathname) {
+  if (atasanTitleMap[pathname]) return atasanTitleMap[pathname];
+  if (pathname.startsWith('/atasan/proposals/')) return 'Detail Pengajuan Proposal';
+  return 'Dashboard Monitoring';
+}
+
 export default function AtasanHeader({ onMenuClick }) {
+  const location = useLocation();
   const navigate = useNavigate();
+  const currentTitle = resolveAtasanTitle(location.pathname);
   const user = authService.getCurrentUser();
   const [showLogoutModal, setShowLogoutModal] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
@@ -31,9 +48,10 @@ export default function AtasanHeader({ onMenuClick }) {
         >
           <span className="material-symbols-outlined text-[22px]">menu</span>
         </button>
-        <span className="font-semibold text-slate-800 text-sm truncate">Portal Monitoring TJSL</span>
-        <span className="hidden sm:inline text-slate-300">&bull;</span>
-        <span className="hidden sm:inline text-xs px-2.5 py-0.5 rounded-full bg-blue-50 text-[#00529C] font-semibold border border-blue-200 whitespace-nowrap">
+        <span className="hidden sm:inline text-slate-500 font-medium text-sm">Portal Monitoring TJSL</span>
+        <span className="hidden sm:inline text-slate-300 font-bold">/</span>
+        <span className="font-semibold text-[#00529C] text-sm truncate">{currentTitle}</span>
+        <span className="hidden md:inline text-xs px-2.5 py-0.5 rounded-full bg-blue-50 text-[#00529C] font-semibold border border-blue-200 whitespace-nowrap">
           Executive Dashboard
         </span>
       </div>
