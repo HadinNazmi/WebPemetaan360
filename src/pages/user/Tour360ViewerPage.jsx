@@ -263,19 +263,7 @@ export default function Tour360ViewerPage() {
     }
   };
 
-  if (loading) {
-    return (
-      <div className="w-full h-screen bg-slate-950 flex flex-col items-center justify-center text-white gap-4 font-['Montserrat',sans-serif]">
-        <div className="w-12 h-12 border-4 border-[#00529C] border-t-transparent rounded-full animate-spin"></div>
-        <div className="flex flex-col items-center">
-          <span className="text-base font-bold tracking-wide">Memuat Virtual Tour 360...</span>
-          <span className="text-xs text-slate-400 mt-1">Menyiapkan panorama lingkungan dan titik pemetaan</span>
-        </div>
-      </div>
-    );
-  }
-
-  if (!wilayah || scenes.length === 0) {
+  if (!loading && (!wilayah || scenes.length === 0)) {
     return (
       <div className="w-full h-screen bg-slate-950 flex flex-col items-center justify-center text-white p-6 text-center font-['Montserrat',sans-serif]">
         <span className="material-symbols-outlined text-[64px] text-slate-600 mb-3">travel_explore</span>
@@ -309,14 +297,16 @@ export default function Tour360ViewerPage() {
             </Link>
 
             {/* Identitas Kawasan Binaan */}
-            <div className="px-4 py-2 rounded-xl bg-slate-900/85 backdrop-blur-md border border-slate-700/80 shadow-lg flex flex-col">
-              <span className="text-xs font-bold text-amber-400 uppercase tracking-wider">
-                {wilayah.nama_wilayah}
-              </span>
-              <span className="text-sm font-bold text-white leading-tight mt-0.5">
-                {activeScene?.nama_scene}
-              </span>
-            </div>
+            {wilayah && (
+              <div className="px-4 py-2 rounded-xl bg-slate-900/85 backdrop-blur-md border border-slate-700/80 shadow-lg flex flex-col">
+                <span className="text-xs font-bold text-amber-400 uppercase tracking-wider">
+                  {wilayah.nama_wilayah}
+                </span>
+                <span className="text-sm font-bold text-white leading-tight mt-0.5">
+                  {activeScene?.nama_scene}
+                </span>
+              </div>
+            )}
           </div>
 
           {/* Action Tools Kanan */}
@@ -342,7 +332,7 @@ export default function Tour360ViewerPage() {
       {/* Loading Overlay: Hanya Lingkaran Merah Berputar dengan Efek Blur Transparan */}
       <div
         className={`absolute inset-0 z-20 flex items-center justify-center bg-black/30 backdrop-blur-md transition-opacity duration-500 select-none ${
-          isPannellumLoaded ? 'opacity-0 pointer-events-none' : 'opacity-100'
+          !loading && isPannellumLoaded ? 'opacity-0 pointer-events-none' : 'opacity-100'
         }`}
       >
         {/* Lingkaran Merah Pertamina Berputar */}
