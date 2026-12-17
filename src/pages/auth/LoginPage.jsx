@@ -16,12 +16,34 @@ export default function LoginPage() {
   // Tentukan path tujuan setelah login berhasil (default ke /admin)
   const from = location.state?.from?.pathname || '/admin';
 
-  // Jika sudah login, langsung alihkan ke dashboard
+  // Jika sudah login, hanya alihkan jika tidak ada parameter ?force=true atau reset
   useEffect(() => {
-    if (authService.isAuthenticated()) {
-      navigate('/admin', { replace: true });
+    // Jika user secara eksplisit membuka /login atau /admin/login untuk login kembali,
+    // kita bersihkan token lama yang mungkin corrupt / expired agar tidak terjebak redirect loop putih
+    const searchParams = new URLSearchParams(location.search);
+    if (searchParams.get('logout') === 'true') {
+      authService.clearSession();
+      return;
     }
-  }, [navigate]);
+
+    if (authService.isAuthenticated()) {
+      const user = authService.getCurrentUser();
+      // Pastikan ada user valid dan punya role sebelum redirect
+      if (user && user.role) {
+        let target = '/admin';
+        if (user.role === 'admin_tjsl') {
+          target = '/admin/tjsl';
+        } else if (user.role === 'atasan' || user.role === 'atasan_tjsl') {
+          target = '/atasan';
+        }
+        navigate(target, { replace: true });
+      } else {
+        // Data session di browser tidak lengkap/rusak, bersihkan agar form login muncul
+        authService.clearSession();
+      }
+    }
+  }, [navigate, location]);
+
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -40,7 +62,27 @@ export default function LoginPage() {
       });
 
       if (response?.success) {
-        navigate(from, { replace: true });
+        const loggedUser = response?.data?.user || authService.getCurrentUser();
+        let defaultTarget = '/admin';
+        if (loggedUser?.role === 'admin_tjsl') {
+          defaultTarget = '/admin/tjsl';
+        } else if (loggedUser?.role === 'atasan' || loggedUser?.role === 'atasan_tjsl') {
+          defaultTarget = '/atasan';
+        }
+
+        let destination = defaultTarget;
+        if (location.state?.from?.pathname) {
+          const fromPath = location.state.from.pathname;
+          if (loggedUser?.role === 'admin_tjsl' && fromPath.startsWith('/admin/tjsl')) {
+            destination = fromPath;
+          } else if ((loggedUser?.role === 'atasan' || loggedUser?.role === 'atasan_tjsl') && fromPath.startsWith('/atasan')) {
+            destination = fromPath;
+          } else if (!['admin_tjsl', 'atasan', 'atasan_tjsl'].includes(loggedUser?.role) && fromPath.startsWith('/admin') && !fromPath.startsWith('/admin/tjsl')) {
+            destination = fromPath;
+          }
+        }
+
+        navigate(destination, { replace: true });
       } else {
         setErrorMessage(
           response?.message || 'Login gagal. Silakan periksa kredensial Anda.'

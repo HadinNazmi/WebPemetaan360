@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import authService from '../../services/authService';
+import LogoutModal from '../common/LogoutModal';
 
 const routeTitleMap = {
   '/admin': 'Ringkasan',
@@ -21,6 +22,8 @@ export default function AdminHeader() {
   const navigate = useNavigate();
 
   const [user, setUser] = useState(() => authService.getCurrentUser());
+  const [showLogoutModal, setShowLogoutModal] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
 
   useEffect(() => {
     const currentUser = authService.getCurrentUser();
@@ -29,10 +32,14 @@ export default function AdminHeader() {
     }
   }, []);
 
-  const handleLogout = async () => {
-    if (window.confirm('Apakah Anda yakin ingin keluar dari sesi admin?')) {
+  const handleConfirmLogout = async () => {
+    setLoggingOut(true);
+    try {
       await authService.logout();
       navigate('/admin/login', { replace: true });
+    } finally {
+      setLoggingOut(false);
+      setShowLogoutModal(false);
     }
   };
 
@@ -89,13 +96,17 @@ export default function AdminHeader() {
                 {user?.name || 'Super Admin'}
               </span>
               <span className="text-[10px] text-slate-500 leading-none capitalize">
-                {user?.role === 'superadmin' ? 'Super Admin' : 'Admin CSR'}
+                {user?.role === 'superadmin'
+                  ? 'Super Admin'
+                  : user?.role === 'admin_tjsl'
+                  ? 'Admin TJSL'
+                  : 'Admin CSR'}
               </span>
             </div>
             <button
               type="button"
-              onClick={handleLogout}
-              className="ml-1 p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+              onClick={() => setShowLogoutModal(true)}
+              className="ml-1 p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
               title="Keluar dari Sesi Admin"
             >
               <span className="material-symbols-outlined text-[18px]">logout</span>
@@ -103,6 +114,14 @@ export default function AdminHeader() {
           </div>
         </div>
       </div>
+
+      {/* Modal Popup Konfirmasi Logout */}
+      <LogoutModal
+        isOpen={showLogoutModal}
+        onClose={() => setShowLogoutModal(false)}
+        onConfirm={handleConfirmLogout}
+        loading={loggingOut}
+      />
     </header>
   );
 }

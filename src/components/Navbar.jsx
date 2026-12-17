@@ -76,9 +76,8 @@ export default function Navbar() {
 
   return (
     <header
-      className={`site-header ${headerVisible ? 'nav-visible' : 'nav-hidden'} ${
-        headerTheme === 'white' ? 'theme-white' : 'theme-black'
-      }`}
+      className={`site-header ${headerVisible ? 'nav-visible' : 'nav-hidden'} ${headerTheme === 'white' ? 'theme-white' : 'theme-black'
+        }`}
     >
       {/* 1. TOPBAR: LOGO + UTIL LINKS */}
       <div className="topbar">
@@ -181,10 +180,65 @@ export default function Navbar() {
             </div>
           </div>
 
-          {/* Menu 4: Non TJSL (Sebelumnya Bantuan CSR) */}
-          <a href="/#bantuan-csr">Non TJSL</a>
+          {/* Menu 4: Sistem CSR (Dropdown Sederhana SiMinah & Simon+) */}
+          <div className="nav-dropdown">
+            <span className="nav-dropdown-trigger">
+              <span>Sistem CSR</span>
+              <svg className="chevron" viewBox="0 0 24 24">
+                <path d="M6 9l6 6 6-6" />
+              </svg>
+            </span>
+            <div className="nav-dropdown-menu">
+              <div className="dropdown-list">
+                {sistemList.length > 0 ? (
+                  sistemList.map((sis) => (
+                    <Link
+                      key={sis.id || sis.kode_sistem}
+                      to={`/sistem/${sis.slug || sis.kode_sistem}`}
+                      className="dropdown-item"
+                    >
+                      <span className="dropdown-item-title">{sis.nama_sistem}</span>
+                    </Link>
+                  ))
+                ) : (
+                  <>
+                    <Link to="/sistem/siminah" className="dropdown-item">
+                      <span className="dropdown-item-title">SiMinah</span>
+                    </Link>
+                    <Link to="/sistem/simon_plus" className="dropdown-item">
+                      <span className="dropdown-item-title">Simon+</span>
+                    </Link>
+                  </>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Menu 5: Bantuan CSR (Dropdown TJSL & Non TJSL) */}
+          <div className="nav-dropdown">
+            <span className="nav-dropdown-trigger">
+              <span>Bantuan CSR</span>
+              <svg className="chevron" viewBox="0 0 24 24">
+                <path d="M6 9l6 6 6-6" />
+              </svg>
+            </span>
+            <div className="nav-dropdown-menu">
+              <div className="dropdown-list">
+                <Link to="/" className="dropdown-item">
+                  <span className="dropdown-item-title">TJSL</span>
+                </Link>
+                <Link to="/pelacakan-bantuan" className="dropdown-item">
+                  <span className="dropdown-item-title">Non TJSL</span>
+                </Link>
+              </div>
+            </div>
+          </div>
+
+          {/* Menu 6: Publikasi & Berita */}
+          <a href="/#berita">Publikasi &amp; Berita</a>
         </div>
       </nav>
     </header>
   );
 }
+
